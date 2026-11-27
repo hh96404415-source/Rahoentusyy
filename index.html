@@ -358,6 +358,7 @@
   <div class="glass-box" style="border-color: var(--accent-cyan); max-width: 340px;" onclick="event.stopPropagation();">
     <div class="pin-title"><i class="ph-fill ph-hexagon"></i> Rahoentusy</div>
     <div style="color: var(--text-muted); font-size: 11px; margin-bottom: 16px; font-family: 'Roboto Mono', monospace;">System Access Portal</div>
+    <div id="sysQrVersion" style="color:#64748b; font-size:10px; margin:-10px 0 12px; font-family:'Roboto Mono', monospace; display:none;"></div>
     <div id="sysQrCodeContainer" style="background: #fff; padding: 12px; border-radius: 8px; display: inline-block;"></div>
     <button class="primary-btn" style="width: 100%; margin-top: 16px;" onclick="closeSystemQrCode()">CLOSE</button>
   </div>
@@ -370,6 +371,7 @@
         <div style="text-align:center; flex:1; overflow:hidden;">
             <div id="recQrModalTitle" style="color:var(--accent-cyan); font-weight:700; font-size:16px; font-family:'Roboto Mono'; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">SO_TITLE</div>
             <div id="recQrModalSubtitle" style="color:var(--text-muted); font-size:11px; font-family:'Roboto Mono';">RECID</div>
+            <div id="recQrModalTime" style="color:#64748b; font-size:10px; font-family:'Roboto Mono'; margin-top:2px;">資料時間 --:--</div>
         </div>
         <div class="d-pad-btn" style="width:36px; height:36px;" onclick="navigateRecQrModal('down')" title="下一筆"><i class="ph ph-caret-down"></i></div>
     </div>
@@ -377,33 +379,6 @@
         <div id="recQrCodeContainer"></div>
     </div>
     <button class="primary-btn" style="width: 100%; padding:10px;" onclick="closeRecQrModal()">CLOSE</button>
-  </div>
-</div>
-
-<div id="resetConfirmModal" class="glass-overlay" style="display: none; z-index: 9999;">
-  <div class="glass-box" style="border-color: var(--status-red); max-width: 340px;">
-    <div class="pin-title" style="color: var(--status-red);"><i class="ph ph-warning"></i> Reset Session</div>
-    <div style="color: var(--text-muted); font-size: 13px; margin: 12px 0 20px;">Clear current scan records? Cannot be undone.</div>
-    <div style="display: flex; gap: 10px; justify-content: center;">
-      <button style="background: var(--status-red); color: #fff; border:none;" onclick="confirmResetAuditSession()">CONFIRM RESET</button>
-      <button onclick="closeResetModal()">CANCEL</button>
-    </div>
-  </div>
-</div>
-
-<div id="syncConfirmModal" class="glass-overlay" style="display: none; z-index: 9999;">
-  <div class="glass-box" style="border-color: var(--status-green); max-width: 340px;">
-    <div class="pin-title" style="color: var(--status-green);"><i class="ph ph-cloud-arrow-up"></i> Sync Audit Data</div>
-    <div style="background: var(--bg-deep); border: 1px solid var(--border-light); border-radius: 8px; padding: 12px; margin: 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-      <div><div style="font-size: 10px; color: var(--text-muted);">SYS</div><div id="modalSysQty" style="font-size: 24px; font-family:'Roboto Mono'; color:var(--text-main);">0</div></div>
-      <div><div style="font-size: 10px; color: var(--text-muted);">SCN</div><div id="modalScannedQty" style="font-size: 24px; font-family:'Roboto Mono'; color:var(--accent-cyan);">0</div></div>
-      <div><div style="font-size: 10px; color: var(--status-red);">🔴 MIS</div><div id="modalMissingQty" style="font-size: 20px; font-family:'Roboto Mono'; color:var(--status-red);">0</div></div>
-      <div><div style="font-size: 10px; color: var(--status-yellow);">🟡 EXT</div><div id="modalExtraQty" style="font-size: 20px; font-family:'Roboto Mono'; color:var(--status-yellow);">0</div></div>
-    </div>
-    <div style="display: flex; gap: 10px; justify-content: center;">
-      <button class="primary-btn" id="finishSyncConfirmBtn" onclick="confirmFinishAuditSync()">CONFIRM SYNC</button>
-      <button onclick="closeSyncModal()">CANCEL</button>
-    </div>
   </div>
 </div>
 
@@ -510,58 +485,6 @@
     <div class="compact-table-wrapper"><div id="listTableContainer"></div></div>
   </div>
 
-  <!-- Audit View -->
-  <div id="auditView" class="view-section" style="display: none;">
-    <div class="search-box" style="margin-bottom: 4px;">
-      <input type="text" id="auditLocInput" placeholder="Enter LOCATION">
-      <button id="auditScanLocBtn" class="icon-btn btn-camera" onclick="startLocationScanner()"><i class="ph ph-camera"></i></button>
-      <button id="auditLoadBtn" class="primary-btn icon-btn" onclick="startAuditSession()"><i class="ph ph-magnifying-glass"></i></button>
-    </div>
-    
-    <div id="reader" class="camera-wrapper" style="display:none;"></div>
-    <button id="stopScanLocBtn" style="display:none; width: 100%; margin-bottom: 8px; background: var(--bg-hover);" onclick="stopLocationScanner()">CLOSE CAMERA</button>
-
-    <div id="auditScanSection" style="display: none; background: var(--bg-card); padding: 6px; border-radius: 6px; border: 1px solid var(--border-light); margin-bottom: 4px;">
-      <div class="search-box" style="margin-bottom: 0;">
-        <input type="text" id="auditScanInput" placeholder="Scan Barcode..." onkeydown="handleAuditScan(event)">
-        <button class="icon-btn btn-camera" onclick="startBarcodeScanner()"><i class="ph ph-camera"></i></button>
-        <button class="icon-btn btn-undo" onclick="undoLastScan()"><i class="ph ph-arrow-u-up-left"></i></button>
-        <button class="icon-btn btn-reset" onclick="resetAuditSession()"><i class="ph ph-trash"></i></button>
-        <button class="icon-btn btn-sync" onclick="openSyncConfirmModal()"><i class="ph ph-cloud-arrow-up"></i></button>
-        <button id="soundToggleBtn" class="icon-btn" onclick="toggleAuditSound()"><i class="ph ph-speaker-high"></i></button>
-      </div>
-
-      <div id="barcodeReader" class="camera-wrapper" style="display:none; margin-top: 6px;"></div>
-      <button id="stopBarcodeScanBtn" style="display:none; width: 100%; margin-top: 4px; background: var(--bg-hover);" onclick="stopBarcodeScanner()">CLOSE CAMERA</button>
-      
-      <div id="scanFeedbackBanner" class="scan-feedback-banner" style="color: var(--text-muted);">
-        <div id="feedbackTitle"><i class="ph ph-barcode"></i> AWAITING SCAN...</div>
-        <div id="feedbackDetails">SYS: 0 | SCN: 0</div>
-      </div>
-    </div>
-
-    <div id="auditMsgArea" class="message"></div>
-
-    <div class="summary-box-compact" id="auditSummaryBox" style="display: none;">
-      <div class="summary-item-compact">PLC:<span id="auditSysPlc">0</span></div>
-      <div class="summary-item-compact">TAGC:<span id="auditSysTag">0</span></div>
-      <div class="summary-item-compact">LOCAC:<span id="auditSysLoc">0</span></div>
-      <div class="summary-item-compact">TQTY:<span id="auditSysQty">0</span></div>
-      <div class="summary-item-compact">TSCND:<span id="auditScannedQty" class="text-green">0</span></div>
-      <div class="summary-item-compact text-red">🔴MIS:<span id="auditMissingQty" class="text-red">0</span></div>
-      <div class="summary-item-compact text-yellow">🟡EXT:<span id="auditExtraQty" class="text-yellow">0</span></div>
-    </div>
-
-    <div id="auditFilterGroup" class="filter-group-compact" style="display: none;">
-      <button class="filter-btn-compact active" id="filterAll" onclick="filterAuditResult('all')">ALL<span id="fAll">(0)</span></button>
-      <button class="filter-btn-compact text-red" id="filterMissing" onclick="filterAuditResult('missing')">🔴 MIS<span id="fMis">(0)</span></button>
-      <button class="filter-btn-compact text-yellow" id="filterExtra" onclick="filterAuditResult('extra')">🟡 EXT<span id="fExt">(0)</span></button>
-      <button class="filter-btn-compact text-green" id="filterMatch" onclick="filterAuditResult('match')">🟢 MCH<span id="fMat">(0)</span></button>
-    </div>
-
-    <div id="auditResultContainer"></div>
-  </div>
-
   <!-- Order Status View -->
   <div id="orderStatusView" class="view-section" style="display: none;">
     <div id="orderStatusMsgArea" class="message"></div>
@@ -622,22 +545,10 @@
         <button class="icon-btn" style="min-width: 24px; height:24px;" onclick="forceRefreshData()"><i class="ph ph-arrows-clockwise" style="font-size:12px;"></i></button>
       </div>
     </div>
+    <div id="recFilterBar" style="display:none; margin:0 0 4px; padding:4px 5px; background:rgba(15,23,42,.6); border:1px solid var(--border-light); border-radius:6px; flex-wrap:wrap; gap:4px; align-items:center;"></div>
     <div class="compact-table-wrapper"><div id="recTableContainer"></div></div>
   </div>
   
-  <!-- DB View -->
-  <div id="dbView" class="view-section" style="display: none;">
-    <div id="dbMsgArea" class="message"></div>
-    <div class="summary-box-compact" id="dbSummaryBox" style="display: none;">
-      <div class="summary-item-compact">ROWS:<span id="totDbRows">0</span></div>
-      <div style="margin-left: auto; display:flex; align-items:center; gap:4px;">
-        <span id="lastDbRefreshedTime" style="font-size: 10px; color: var(--text-muted); font-family:'Roboto Mono';">--:--</span>
-        <button class="icon-btn" style="min-width: 24px; height:24px;" onclick="forceRefreshData()"><i class="ph ph-arrows-clockwise" style="font-size:12px;"></i></button>
-      </div>
-    </div>
-    <div class="compact-table-wrapper"><div id="dbTableContainer"></div></div>
-  </div>
-
   <!-- MAP View -->
   <div id="mapView" class="view-section" style="display: none;">
     <div id="mapMsgArea" class="message"></div>
@@ -673,6 +584,7 @@
     <div class="summary-box-compact" id="lpSummaryBox" style="display: none;">
       <div class="summary-item-compact">ROWS:<span id="totLpRows">0</span></div>
       <div style="margin-left: auto; display:flex; align-items:center; gap:4px;">
+        <span id="lpDataAge" style="font-size: 10px; color: #64748b; font-family:'Roboto Mono'; background:rgba(100,116,139,.14); padding:1px 6px; border-radius:9px;" title="LP 由 Loading Plan 每 60 分鐘更新一次">資料 --:--</span>
         <span id="lastLpRefreshedTime" style="font-size: 10px; color: var(--text-muted); font-family:'Roboto Mono';">--:--</span>
         <button class="icon-btn" style="min-width: 24px; height:24px;" onclick="forceRefreshData()"><i class="ph ph-arrows-clockwise" style="font-size:12px;"></i></button>
       </div>
@@ -812,7 +724,10 @@
 <script>
   window.EDGE_CONFIG = {
     FIREBASE_URL: "https://wms-cache-default-rtdb.asia-southeast1.firebasedatabase.app/wms_cache.json",
-    GAS_EXEC_URL: "https://script.google.com/macros/s/AKfycbxn95iB72ljeNugSzIT7vpviDp-bwXiA8HnPQ3UXxLFOnxafBc8imVU5oyvhjOSdcaX/exec"
+    GAS_EXEC_URL: "https://script.google.com/macros/s/AKfycbxn95iB72ljeNugSzIT7vpviDp-bwXiA8HnPQ3UXxLFOnxafBc8imVU5oyvhjOSdcaX/exec",
+    // 版本號：每次改版改這裡。System Access Portal 的 QR 會帶 ?v=<版本號>，
+    // 讓掃碼進來的瀏覽器不會沿用舊的 index.html 快取。
+    APP_VERSION: "20261128a"
   };
 
   let cachedData = null;
@@ -876,7 +791,11 @@
     
     fetchPromise = (async () => {
       try {
-        const response = await fetch(window.EDGE_CONFIG.FIREBASE_URL);
+        // 防快取：Firebase RTDB 的 REST 回應會被瀏覽器/CDN 快取住，
+        // 導致「重新整理後還是舊資料」。每次加時間戳 + no-store 強制拿最新。
+        const _fbUrl = window.EDGE_CONFIG.FIREBASE_URL;
+        const _bustUrl = _fbUrl + (_fbUrl.indexOf('?') >= 0 ? '&' : '?') + '_ts=' + Date.now();
+        const response = await fetch(_bustUrl, { cache: 'no-store' });
         if (!response.ok) throw new Error("Firebase fetch failed");
         const rawData = await response.json();
         cachedData = decodeFirebaseKeys(rawData) || {};
@@ -900,13 +819,13 @@
     verifyPinCode(pin) {
       this._handleResult(fetchCache().then(data => {
         let authList = []; let authHeaders = [];
-        if (Array.isArray(data.auth)) { authList = data.auth.filter(u => u !== null); authHeaders = ["REC", "DI", "LP", "GOH", "ST", "UPH", "補貨", "MAP", "訂單", "查詢", "盤點", "DB", "AR"]; } 
-        else if (data.auth && data.auth.users) { authList = (data.auth.users || []).filter(u => u !== null); authHeaders = data.auth.headers || ["REC", "DI", "LP", "GOH", "ST", "UPH", "補貨", "MAP", "訂單", "查詢", "盤點", "DB", "AR"]; }
+        if (Array.isArray(data.auth)) { authList = data.auth.filter(u => u !== null); authHeaders = ["REC", "DI", "LP", "GOH", "ST", "UPH", "補貨", "MAP", "訂單", "查詢", "AR"]; } 
+        else if (data.auth && data.auth.users) { authList = (data.auth.users || []).filter(u => u !== null); authHeaders = data.auth.headers || ["REC", "DI", "LP", "GOH", "ST", "UPH", "補貨", "MAP", "訂單", "查詢", "AR"]; }
 
         const inputPin = String(pin).trim(); const user = authList.find(u => u.pin === inputPin);
         if (!user) return { success: false, error: 'Invalid PIN Code.' };
         
-        const tabMapping = { "查詢": "search", "補貨": "list", "盤點": "audit", "訂單": "orderStatus", "DI": "gao", "REC": "rec", "DB": "db", "MAP": "map", "Loadplan": "lp", "LP": "lp", "UPH": "uph", "GOH": "goh", "ST": "st", "AR": "ar" };
+        const tabMapping = { "查詢": "search", "補貨": "list", "訂單": "orderStatus", "DI": "gao", "REC": "rec", "MAP": "map", "Loadplan": "lp", "LP": "lp", "UPH": "uph", "GOH": "goh", "ST": "st", "AR": "ar" };
         let permissions = [];
         
         authHeaders.forEach(key => {
@@ -992,7 +911,7 @@
     getDbData() { this._handleResult(fetchCache().then(d => { let r = d.db || {}; return { headers: r.headers||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
     getOrderStatusData() { this._handleResult(fetchCache().then(d => { let r = d.orderStatus || {}; return { headers: r.headers||[], totals: r.totals||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
     getMapData() { this._handleResult(fetchCache().then(d => { let r = d.map || {}; return { grid: (r.grid||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
-    getLoadplanData() { this._handleResult(fetchCache().then(d => { let r = d.loadplan || {}; return { headers: r.headers||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
+    getLoadplanData() { this._handleResult(fetchCache().then(d => { const r = bbNodeShape(d && d.loadplan, BB_HDR_TOKENS.loadplan) || { headers: [], data: [] }; const rows = (r.data || []).filter(i => i !== null); return { headers: r.headers || [], data: rows, rowCount: rows.length }; })); }
     getUphData() { this._handleResult(fetchCache().then(d => { let r = d.uph || {}; return { headers: r.headers||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
     getAllInventoryData() { this._handleResult(fetchCache().then(d => (d.inventory || []).filter(i=>i!==null))); }
 
@@ -1035,7 +954,20 @@
     const container = document.getElementById('sysQrCodeContainer');
     overlay.style.display = 'flex';
     container.innerHTML = '';
-    new QRCode(container, { text: "https://hh96404415-source.github.io/Rahoentusy/", width: 180, height: 180, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.M });
+
+    // 防快取：QR 指向的網址帶版本號，掃碼進來就是新版本，
+    // 不會因為瀏覽器/CDN 快取而看到舊的 index.html。
+    const baseUrl = "https://hh96404415-source.github.io/Rahoentusy/";
+    const ver = (window.EDGE_CONFIG && window.EDGE_CONFIG.APP_VERSION) ? String(window.EDGE_CONFIG.APP_VERSION) : '';
+    const targetUrl = baseUrl + (ver ? ('?v=' + encodeURIComponent(ver)) : '');
+
+    const verEl = document.getElementById('sysQrVersion');
+    if (verEl) {
+      verEl.textContent = ver ? ('v' + ver + ' · 掃碼取得最新版') : '';
+      verEl.style.display = ver ? 'block' : 'none';
+    }
+
+    new QRCode(container, { text: targetUrl, width: 180, height: 180, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.M });
   }
 
   function closeSystemQrCode(e) {
@@ -1088,7 +1020,7 @@
   }
 
   function activateGodMode() {
-    const orderedPerms = ['rec', 'gao', 'lp', 'goh', 'st', 'uph', 'list', 'map', 'orderStatus', 'search', 'audit', 'db', 'ar'];
+    const orderedPerms = ['rec', 'gao', 'lp', 'goh', 'st', 'uph', 'list', 'map', 'orderStatus', 'search', 'ar'];
     applyPermissions({ success: true, name: "Dev Admin", permissions: orderedPerms });
   }
 
@@ -1117,9 +1049,9 @@
   }
 
   const TAB_INFO = {
-    "search": { label: "查詢", icon: "ph-magnifying-glass" }, "list": { label: "補貨", icon: "ph-recycle" }, "audit": { label: "盤點", icon: "ph-clipboard-text" },
+    "search": { label: "查詢", icon: "ph-magnifying-glass" }, "list": { label: "補貨", icon: "ph-recycle" },
     "orderStatus": { label: "訂單", icon: "ph-package" }, "gao": { label: "DI", icon: "ph-truck" }, "rec": { label: "REC", icon: "ph-target" },
-    "db": { label: "DB", icon: "ph-database" }, "map": { label: "MAP", icon: "ph-map-trifold" }, "lp": { label: "LP", icon: "ph-list-numbers" }, "uph": { label: "UPH", icon: "ph-trend-up" },
+    "map": { label: "MAP", icon: "ph-map-trifold" }, "lp": { label: "LP", icon: "ph-list-numbers" }, "uph": { label: "UPH", icon: "ph-trend-up" },
     "goh": { label: "GOH", icon: "ph-t-shirt" }, "st": { label: "ST", icon: "ph-archive-box" }, "ar": { label: "AR", icon: "ph-camera-rotate" }
   };
 
@@ -1146,80 +1078,11 @@
     else { document.getElementById('msgArea').textContent = "UNAUTHORIZED ACCESS."; }
   }
 
-  let html5QrCode = null; 
-  let barcodeHtml5QrCode = null; 
-  let pendingBarcode = null; 
-  let lastDetected = null;
   let stHtml5QrCode = null;
   let isStHideEmpty = true;
   
   let gohHtml5QrCode = null;
   let activeGohSearchKeyword = "";
-
-  function startLocationScanner() {
-    const r = document.getElementById('reader'); const btn = document.getElementById('stopScanLocBtn');
-    r.style.display = 'block'; btn.style.display = 'block';
-    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader"); 
-    
-    html5QrCode.start(
-      { facingMode: "environment" }, 
-      { fps: 10 },
-      (text) => { 
-        document.getElementById('auditLocInput').value = text; 
-        stopLocationScanner(); 
-        startAuditSession(); 
-      }, 
-      () => {}
-    ).catch(e => { 
-      const msg = document.getElementById('auditMsgArea');
-      if (msg) msg.textContent = "CAMERA ERROR: " + (e.message || e);
-      stopLocationScanner(); 
-    });
-  }
-
-  function stopLocationScanner() {
-    const r = document.getElementById('reader'); const btn = document.getElementById('stopScanLocBtn');
-    if (html5QrCode && html5QrCode.isScanning) html5QrCode.stop().then(()=>{r.style.display='none';btn.style.display='none';});
-    else { r.style.display='none'; btn.style.display='none'; }
-  }
-
-  function startBarcodeScanner() {
-    const r = document.getElementById('barcodeReader'); const btn = document.getElementById('stopBarcodeScanBtn');
-    r.style.display = 'block'; btn.style.display = 'block';
-    if (!barcodeHtml5QrCode) barcodeHtml5QrCode = new Html5Qrcode("barcodeReader"); 
-    lastDetected = null; pendingBarcode = null;
-
-    barcodeHtml5QrCode.start(
-      { facingMode: "environment" }, 
-      { fps: 10 },
-      (text) => {
-        const cleanCode = text.trim().toUpperCase();
-        if (pendingBarcode === cleanCode || lastDetected === cleanCode) return;
-        lastDetected = cleanCode; pendingBarcode = cleanCode;
-        playScanSound('pending'); triggerVibration(60); confirmBarcodeScan();
-      }, 
-      () => {}
-    ).catch(e => { 
-      const msg = document.getElementById('auditMsgArea');
-      if (msg) msg.textContent = "CAMERA ERROR: " + (e.message || e);
-      stopBarcodeScanner(); 
-    });
-  }
-
-  function stopBarcodeScanner() {
-    const r = document.getElementById('barcodeReader'); const btn = document.getElementById('stopBarcodeScanBtn');
-    pendingBarcode = null; lastDetected = null;
-    if (barcodeHtml5QrCode && barcodeHtml5QrCode.isScanning) barcodeHtml5QrCode.stop().then(()=>{r.style.display='none';btn.style.display='none';});
-    else { r.style.display='none'; btn.style.display='none'; }
-  }
-
-  function confirmBarcodeScan() {
-    if (!pendingBarcode) return;
-    const code = pendingBarcode; pendingBarcode = null;
-    setTimeout(() => { if (lastDetected === code) lastDetected = null; }, 1000);
-    const inputEl = document.getElementById('auditScanInput');
-    inputEl.value = code; processScannedCode(code); inputEl.value = ""; inputEl.focus();
-  }
 
   function startStLocationScanner() {
     const r = document.getElementById('stReader'); const btn = document.getElementById('stopStScanLocBtn');
@@ -1291,11 +1154,6 @@
   }
 
   let auditSoundEnabled = true; let audioCtx = null;
-  function toggleAuditSound() {
-    auditSoundEnabled = !auditSoundEnabled; const btn = document.getElementById('soundToggleBtn');
-    btn.innerHTML = auditSoundEnabled ? '<i class="ph ph-speaker-high"></i>' : '<i class="ph ph-speaker-slash"></i>';
-    btn.style.color = auditSoundEnabled ? 'var(--accent-cyan)' : 'var(--text-muted)';
-  }
 
   function playScanSound(type) {
     if (!auditSoundEnabled) return;
@@ -1361,11 +1219,9 @@
 
     if (tab === 'search') searchInput.focus();
     else if (tab === 'list') loadAlList();
-    else if (tab === 'audit') document.getElementById('auditLocInput').focus();
     else if (tab === 'orderStatus') loadOrderStatusList();
     else if (tab === 'gao') loadGaoDataList();
     else if (tab === 'rec') loadRecDataList();
-    else if (tab === 'db') loadDbDataList();
     else if (tab === 'map') loadMapData();
     else if (tab === 'lp') loadLoadplanData(); 
     else if (tab === 'uph') loadUphData();     
@@ -1384,7 +1240,6 @@
     else if (currentTab === 'orderStatus') loadOrderStatusList();
     else if (currentTab === 'gao') loadGaoDataList();
     else if (currentTab === 'rec') loadRecDataList();
-    else if (currentTab === 'db') loadDbDataList();
     else if (currentTab === 'map') loadMapData();
     else if (currentTab === 'lp') loadLoadplanData(); 
     else if (currentTab === 'uph') loadUphData();     
@@ -1436,75 +1291,162 @@
   
   function handleError(e) { const b = document.getElementById('searchBtn'); b.disabled = false; b.innerHTML = "搜尋"; const m = document.getElementById('msgArea'); m.textContent = "ERROR: " + e.message; m.style.color = "var(--status-red)"; }
 
+  // 節點 → {headers, data}。支援四種形態：
+  //   1) {columns|headers:[...], data:[{...}]}   （gas_E 舊格式）
+  //   2) [[h1,h2],[v1,v2],...]                  （VBA RangeToJson2D：表頭列位置不固定，用 token 偵測）
+  //   3) [{h1:v1,...}, ...]                     （物件陣列）
+  //   4) {"0":{...}, "1":{...}}                 （索引物件）
+  const BB_HDR_TOKENS = {
+    restock:      ["FROM_LOC_ID", "TAG_ID", "USER_DEF_TYPE_8"],
+    alqty:        ["FROM_LOC", "PALLET_ID", "TASK_ID"],
+    report_query: ["SHIP_BY_DATE", "ORDER ID", "ORDER BATCH"],
+    gadi:         ["S/O#", "MAB", "SCM NO."],
+    gareceived:   ["ORDER NUMBER", "SEASON", "SCM NUMBER"],
+    loadplan:     ["DETAILSIN", "CTNO", "CBMO"]
+  };
+
+  function bbNodeShape(node, tokens) {
+    if (!node) return null;
+
+    // 形態 2：2D 陣列（VBA 直寫）
+    if (Array.isArray(node) && node.length && Array.isArray(node[0])) {
+      let hi = -1;
+      if (tokens && tokens.length) {
+        for (let i = 0; i < Math.min(node.length, 8); i++) {
+          const cells = (node[i] || []).map(x => String(x == null ? '' : x).trim().toUpperCase());
+          if (tokens.some(t => cells.indexOf(String(t).toUpperCase()) !== -1)) { hi = i; break; }
+        }
+      }
+      if (hi < 0) hi = 0;
+      const headers = (node[hi] || []).map((h, j) => {
+        const str = String(h == null ? '' : h).trim();
+        return str !== '' ? str : ('COL_' + j);
+      });
+      const data = [];
+      for (let i = hi + 1; i < node.length; i++) {
+        const row = node[i];
+        if (!Array.isArray(row)) continue;
+        const o = {}; let any = false;
+        for (let j = 0; j < headers.length; j++) {
+          o[headers[j]] = row[j] === undefined ? '' : row[j];
+          if (String(o[headers[j]]).trim() !== '') any = true;
+        }
+        if (any) data.push(o);
+      }
+      return { headers: headers, data: data };
+    }
+
+    // 形態 1：{headers|columns, data}
+    if (node.data && Array.isArray(node.data)) {
+      const hdrs = node.headers || node.columns || Object.keys(node.data[0] || {});
+      return { headers: hdrs, data: node.data };
+    }
+
+    // 形態 3 / 4
+    let arr = null;
+    if (Array.isArray(node)) arr = node;
+    else if (typeof node === 'object') {
+      const ks = Object.keys(node).filter(k => /^\d+$/.test(k));
+      if (ks.length) { ks.sort((x, y) => Number(x) - Number(y)); arr = ks.map(k => node[k]); }
+    }
+    if (!arr || !arr.length) return null;
+    return { headers: Object.keys(arr[0] || {}), data: arr };
+  }
+
+  // 補貨資料：優先吃 VBA 直寫的原始 restock（未經 Google Sheets 加工），否則退回舊 alQty 節點
+  function bbAlPickRows(d) {
+    const raw = bbNodeShape(d && d.restock, BB_HDR_TOKENS.restock);
+    if (raw && raw.data.length) return raw;
+    const old = bbNodeShape(d && d.alQty, BB_HDR_TOKENS.alqty);
+    if (old && old.data.length) return old;
+    return { headers: [], data: [] };
+  }
+
+  // 原始 RESTOCK（8 欄）→ 畫面 6 欄；BATCH 原本是 Google Sheets 的 LEFT(USER_DEF_TYPE_8,5)，改在前端算
+  function bbAlNormalize(row) {
+    if (row && row["FROM_LOC_ID"] !== undefined) {
+      var batch = String(row["USER_DEF_TYPE_8"] == null ? '' : row["USER_DEF_TYPE_8"]).trim();
+      return {
+        "FROM_LOC": row["FROM_LOC_ID"],
+        "PALLET_ID": row["PALLET_ID"],
+        "TASK_ID": row["TASK_ID"],
+        "BATCH": batch ? batch.substring(0, 5) : "",
+        "BARCODE": row["BARCODE"],
+        "QTY": row["QTY_TO_MOVE"]
+      };
+    }
+    return row || {};
+  }
+
   function loadAlList() {
     let loadTimer = startLoadingMsg('listMsgArea', 'LIST');
-    window.google.script.run.withSuccessHandler((res) => {
-      stopLoadingMsg('listMsgArea', loadTimer); fetchAndUpdateSyncTime('UpInventory', 'lastRefreshedTime');
-      
-      let dynamicLocs = new Set();
-      let dynamicPl = new Set();
-      let dynamicQty = 0;
-      
-      (res.data||[]).forEach(i => {
-         let locKey = Object.keys(i).find(k => String(k).toUpperCase().includes("LOC"));
-         if(locKey && i[locKey] && i[locKey] !== "-") dynamicLocs.add(String(i[locKey]).trim());
-         
-         let plKey = Object.keys(i).find(k => String(k).toUpperCase().includes("PALLET") || String(k).toUpperCase() === "PL" || String(k).toUpperCase() === "PALLET_ID");
-         if(plKey && i[plKey] && i[plKey] !== "-") dynamicPl.add(String(i[plKey]).trim());
-         
-         let qtyKey = Object.keys(i).find(k => String(k).toUpperCase().includes("QTY"));
-         if(qtyKey && i[qtyKey]) dynamicQty += (parseFloat(i[qtyKey])||0);
+    fetchCache().then((d) => {
+      stopLoadingMsg('listMsgArea', loadTimer);
+      fetchAndUpdateSyncTime('UpInventory', 'lastRefreshedTime');
+
+      const picked = bbAlPickRows(d);
+      const columns = ["FROM_LOC", "PALLET_ID", "TASK_ID", "BATCH", "BARCODE", "QTY"];
+      const rows = (picked.data || []).map(r => bbAlNormalize(r)).filter(r => r && String(r["FROM_LOC"] || "").trim() !== "");
+
+      let dynLocs = new Set(), dynPl = new Set(), dynQty = 0;
+      rows.forEach(i => {
+        const loc = String(i["FROM_LOC"] || "").trim();
+        if (loc && loc !== "-") dynLocs.add(loc);
+        const pl = String(i["PALLET_ID"] || "").trim();
+        if (pl && pl !== "-") dynPl.add(pl);
+        dynQty += (parseFloat(i["QTY"]) || 0);
       });
-      
-      document.getElementById('totListLocs').textContent = dynamicLocs.size; 
-      document.getElementById('totListRows').textContent = dynamicPl.size; 
-      document.getElementById('totListAlQty').textContent = dynamicQty; 
+
+      document.getElementById('totListLocs').textContent = dynLocs.size;
+      document.getElementById('totListRows').textContent = dynPl.size;
+      document.getElementById('totListAlQty').textContent = dynQty;
       document.getElementById('listSummaryBox').style.display = "flex";
-      
-      let h = `<table class="compact-table" id="restockTable"><thead><tr>`; 
-      (res.columns||[]).forEach(c => h+=`<th>${getCustomLabel(c)}</th>`); 
-      h+=`</tr></thead><tbody>`;
-      
-      let prevColValues = {}; 
-      
-      (res.data||[]).forEach(i => {
-        h+=`<tr>`; res.columns.forEach(c => { 
-          let val = i[c] !== undefined ? i[c] : ""; let displayHtml = val; let upperC = c ? c.toString().toUpperCase() : "";
-          
+
+      let h = `<table class="compact-table" id="restockTable"><thead><tr>`;
+      columns.forEach(c => h += `<th>${c}</th>`);
+      h += `</tr></thead><tbody>`;
+
+      if (!rows.length) {
+        h += `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">暫無補貨任務</td></tr>`;
+      }
+
+      let prevColValues = {};
+      rows.forEach(i => {
+        h += `<tr>`;
+        columns.forEach(c => {
+          let val = i[c] !== undefined ? i[c] : "";
+          let displayHtml = val;
+          const upperC = c.toUpperCase();
+
           if (upperC.includes("LOC")) {
-              let curr = String(val).trim();
-              if (curr !== "" && curr === prevColValues[c]) {
-                  displayHtml = `<span style="color: rgba(255,255,255,0.15); font-weight: normal;">${curr}</span>`;
-              } else { 
-                  displayHtml = formatLocationStr(val); 
-                  prevColValues[c] = curr; 
-              }
-          } 
-          else if (upperC.includes("PALLET") || upperC.includes("PL")) {
-              let curr = String(val).trim();
-              if (curr !== "" && curr !== "-" && curr === prevColValues[c]) {
-                  displayHtml = `<span style="color: rgba(255,255,255,0.15); font-weight: normal;">${curr}</span>`;
-                  prevColValues[c] = curr;
-              } else {
-                  displayHtml = formatPalletStr(val);
-                  prevColValues[c] = curr;
-              }
+            const curr = String(val).trim();
+            if (curr !== "" && curr === prevColValues[c]) displayHtml = `<span style="color: rgba(255,255,255,0.15); font-weight: normal;">${curr}</span>`;
+            else { displayHtml = formatLocationStr(val); prevColValues[c] = curr; }
+          } else if (upperC.includes("PALLET")) {
+            const curr = String(val).trim();
+            if (curr !== "" && curr !== "-" && curr === prevColValues[c]) displayHtml = `<span style="color: rgba(255,255,255,0.15); font-weight: normal;">${curr}</span>`;
+            else { displayHtml = formatPalletStr(val); prevColValues[c] = curr; }
+          } else if (upperC.includes("QTY")) {
+            const num = parseFloat(val);
+            if (!isNaN(num)) {
+              const numStr = String(num);
+              if (numStr.length >= 3) displayHtml = `<span style="color:var(--status-red); font-weight:700; font-size:18px;">${val}</span>`;
+              else if (numStr.length === 2) displayHtml = `<span style="color:var(--status-yellow); font-weight:700;">${val}</span>`;
+              else displayHtml = `<span style="color:var(--text-main); font-weight:700;">${val}</span>`;
+            } else {
+              displayHtml = `<span style="color:var(--accent-cyan); font-weight:700;">${val}</span>`;
+            }
           }
-          else if (upperC.includes("QTY") || upperC.includes("SUM")) { 
-              let num = parseFloat(val); 
-              if (!isNaN(num)) { 
-                  let numStr = String(num); 
-                  if (numStr.length >= 3) displayHtml = `<span style="color:var(--status-red); font-weight:700; font-size:18px;">${val}</span>`; 
-                  else if (numStr.length === 2) displayHtml = `<span style="color:var(--status-yellow); font-weight:700;">${val}</span>`; 
-                  else displayHtml = `<span style="color:var(--text-main); font-weight:700;">${val}</span>`; 
-              } else { 
-                  displayHtml = `<span style="color:var(--accent-cyan); font-weight:700;">${val}</span>`; 
-              } 
-          }
-          h+=`<td>${displayHtml}</td>`; 
-        }); h+=`</tr>`;
-      }); h+=`</tbody></table>`; document.getElementById('listTableContainer').innerHTML = h;
-    }).withFailureHandler(e => { stopLoadingMsg('listMsgArea', loadTimer); document.getElementById('listMsgArea').textContent="ERROR:"+e.message; }).getAlQtyList();
+          h += `<td>${displayHtml}</td>`;
+        });
+        h += `</tr>`;
+      });
+      h += `</tbody></table>`;
+      document.getElementById('listTableContainer').innerHTML = h;
+    }).catch(e => {
+      stopLoadingMsg('listMsgArea', loadTimer);
+      document.getElementById('listMsgArea').textContent = "ERROR:" + e.message;
+    });
   }
 
   // 訂單分頁專屬的國家多選過濾狀態
@@ -1648,8 +1590,405 @@
       document.getElementById('orderStatusTableContainer').innerHTML = h;
   }
 
-  function loadOrderStatusList() {
+  /* =====================================================================
+   * 批次 B：前端彙總層
+   *   B-1 訂單頁：改用 report_query 節點在前端彙總樞紐（不再依賴 orderStatus）
+   *   B-2 LP   ：用 gadi / gareceived 補 PCS / CTNS（GOH 掛衣顯示灰色）
+   * 節點未就緒時自動退回原本行為。
+   * ===================================================================== */
+  const BB_PIVOT_VIEW = [
+    { k: 'n', label: '單數' }, { k: 'pcs', label: '粒數' },
+    { k: 'amr', label: '-AMR' }, { k: 'm', label: '-M' }, { k: 'pack', label: '-PACK' },
+    { k: 'kai', label: '-MA' }, { k: 'bb1', label: 'BB1' }, { k: 'f9', label: '1-9' },
+    { k: 'b10', label: '>10' }, { k: 'goh', label: 'GOH' },
+    { k: 'stage', label: 'S%' }, { k: 'transt', label: 'T%' }
+  ];
+  const BB_OD_VIEW = [
+    { k: 'orderId', label: 'ORDER ID' }, { k: 'status', label: 'STATUS' }, { k: 'pcs', label: '粒數' },
+    { k: 'amr', label: '-AMR' }, { k: 'm', label: '-M' }, { k: 'pack', label: '-PACK' },
+    { k: 'kai', label: '-MA' }, { k: 'bb1', label: 'BB1' }, { k: 'f9', label: '1-9' },
+    { k: 'b10', label: '>10' }, { k: 'goh', label: 'GOH' },
+    { k: 'stage', label: 'S%' }, { k: 'transt', label: 'T%' }
+  ];
+  const BB_SUM_KEYS = ['pcs', 'ored', 'tasked', 'picked', 'packed', 'maed', 'amr', 'm', 'bb1', 'f9', 'b10', 'goh', 'stage', 'transt', 'tp', 'pack', 'kai'];
+
+  function bbNum(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+
+  // 臨時位（STAGE 暫存 / TRANST001 中轉）正常應為 0；有數字代表貨卡住，需要人工去找
+  function bbNumCell(k, val) {
+    const n = Math.round(val || 0);
+    if (!n) return '';
+    if (k === 'stage' || k === 'transt') {
+      return `<span style="color:#f87171;font-weight:700;background:rgba(248,113,113,.14);` +
+             `padding:1px 5px;border-radius:4px;" title="臨時位（STAGE / TRANST001）不應有貨，需人工尋找並清走">${n}</span>`;
+    }
+    return String(n);
+  }
+  function bbPad4(s) { s = String(s); return s.length >= 4 ? s : ('0000' + s).slice(-4); }
+  function bbNormHead(s) { return String(s == null ? '' : s).toUpperCase().replace(/[\s_]+/g, ''); }
+
+  function bbResolveCols(headers) {
+    const H = headers || [];
+    const find = function () {
+      for (let a = 0; a < arguments.length; a++) {
+        const want = bbNormHead(arguments[a]);
+        for (let i = 0; i < H.length; i++) if (bbNormHead(H[i]) === want) return i;
+      }
+      return -1;
+    };
+    const R = {
+      sbd: find('SHIP_BY_DATE', 'SBD'), country: find('Country'), batchCountry: find('Batch Country', 'BATCH'),
+      batchCode: find('Batch Code', 'VAS'), orderId: find('Order ID'), status: find('Status'),
+      ored: find('Ored'), tasked: find('Tasked'), picked: find('Picked'), packed: find('Packed'),
+      maed: find('Maed'), amr: find('-AMR'), m: find('-M'), bb1: find('BB1'),
+      f9: find('F shelves', '1-9'), b10: find('B shelves', '>10'), goh: find('B GOH', 'GOH'),
+      stage: find('STAGE'), p: find('P'), pcs: find('粒數', 'PCS'), pack: find('-PACK'), kai: find('-MA'),
+      transt: find('TRANST001', 'TRA001'), tp: find('T%')
+    };
+    // 表頭名稱對不上時的保底索引（gas_E 原樣透傳，RQ 固定 28 欄）
+    if (H.length >= 28) {
+      if (R.pcs < 0) R.pcs = 25;
+      if (R.pack < 0) R.pack = 26;
+      if (R.kai < 0) R.kai = 27;
+    }
+    return R;
+  }
+
+  function bbMmdd(v) {
+    const s = String(v == null ? '' : v);
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return (+m[2]) + '-' + (+m[3]);
+    m = s.match(/^(\d{1,2})\/(\d{1,2})/);
+    if (m) return (+m[2]) + '-' + (+m[1]);
+    return '';
+  }
+  function bbSbdLabel(v) {
+    const s = String(v == null ? '' : v);
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return s;
+    const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    const wd = ['日', '一', '二', '三', '四', '五', '六'][dt.getUTCDay()];
+    return (+m[3]) + '/' + (+m[2]) + '週' + wd;
+  }
+
+  /* ---------- B-1：樞紐（report_query 前端彙總） ---------- */
+  function bbBuildPivot(rq) {
+    const H = rq.headers || [], rows = (rq.data || []).filter(r => r !== null);
+    const c = bbResolveCols(H);
+    const get = (r, k) => (c[k] >= 0 ? r[H[c[k]]] : undefined);
+    const buckets = new Map();
+    rows.forEach(r => {
+      const key = [get(r, 'country'), get(r, 'batchCountry'), get(r, 'batchCode'), bbMmdd(get(r, 'sbd'))].join('|');
+      let b = buckets.get(key);
+      if (!b) {
+        b = { key: key, country: get(r, 'country'), batchCountry: get(r, 'batchCountry'),
+              batchCode: get(r, 'batchCode'), sbd: get(r, 'sbd'), n: 0, rows: [] };
+        BB_SUM_KEYS.forEach(k => b[k] = 0);
+        buckets.set(key, b);
+      }
+      b.n++;
+      BB_SUM_KEYS.forEach(k => b[k] += bbNum(get(r, k)));
+      b.rows.push(r);
+    });
+    const list = Array.from(buckets.values()).sort((a, b) =>
+      String(a.sbd).localeCompare(String(b.sbd)) ||
+      String(a.country).localeCompare(String(b.country)) ||
+      String(a.batchCountry).localeCompare(String(b.batchCountry)) ||
+      String(a.batchCode).localeCompare(String(b.batchCode)));
+    return { buckets: list, cols: c, headers: H, rows: rows };
+  }
+
+  function bbRenderPivot(bp) {
+    const list = bp.buckets;
+    const tot = { n: 0 };
+    BB_SUM_KEYS.forEach(k => tot[k] = 0);
+    list.forEach(b => { tot.n += b.n; BB_SUM_KEYS.forEach(k => tot[k] += b[k]); });
+
+    const mc = document.getElementById('orderStatusMetricsContainer');
+    if (mc) {
+      mc.innerHTML = '';
+      [['單數', tot.n], ['粒數', tot.pcs], ['-AMR', tot.amr], ['-M', tot.m],
+       ['-PACK', tot.pack], ['-MA', tot.kai]].forEach(p => {
+        mc.innerHTML += `<div class="summary-item-compact">${p[0]}:<span>${Math.round(p[1]).toLocaleString()}</span></div>`;
+      });
+    }
+    document.getElementById('orderStatusSummaryBox').style.display = 'flex';
+
+    let h = `<table class="compact-table"><thead><tr><th>COUNTRY</th><th>SBD</th><th>BATCH</th><th>VAS</th>`;
+    BB_PIVOT_VIEW.forEach(v => h += `<th>${v.label}</th>`);
+    h += `</tr><tr class="gao-total-row"><td></td><td></td><td></td><td></td>`;
+    BB_PIVOT_VIEW.forEach(v => h += `<td>${v.k === 'n' ? tot.n : bbNumCell(v.k, tot[v.k])}</td>`);
+    h += `</tr></thead><tbody>`;
+    list.forEach((b, i) => {
+      h += `<tr data-bi="${i}" style="cursor:pointer;" title="點擊查看 ${b.n} 張單明細">`;
+      h += `<td>${getFlagHtml(b.country)}${b.country || ''}</td><td>${bbSbdLabel(b.sbd)}</td>` +
+           `<td>${b.batchCountry || ''}</td><td>${b.batchCode || ''}</td>`;
+      BB_PIVOT_VIEW.forEach(v => h += `<td>${v.k === 'n' ? b.n : bbNumCell(v.k, b[v.k])}</td>`);
+      h += `</tr>`;
+    });
+    h += `</tbody></table>`;
+    h += `<div style="font-size:10px;color:var(--text-muted);padding:4px 6px;">` +
+         `資料來源：report_query（前端彙總）· 點任一列展開逐單明細</div>`;
+    const box = document.getElementById('orderStatusTableContainer');
+    box.innerHTML = h;
+    box.querySelectorAll('tbody tr[data-bi]').forEach(tr => {
+      tr.addEventListener('click', () => bbShowOd(list[+tr.dataset.bi], bp));
+    });
+  }
+
+  function bbShowOd(b, bp) {
+    const H = bp.headers, c = bp.cols;
+    const get = (r, k) => (c[k] >= 0 ? r[H[c[k]]] : '');
+    const tot = {};
+    BB_OD_VIEW.forEach(v => { if (v.k !== 'orderId' && v.k !== 'status') tot[v.k] = 0; });
+
+    const odFlag = getFlagHtml(b.country).replace('height:11px; width:14px', 'height:18px; width:25px');
+    let h = `<div style="display:flex;align-items:center;gap:8px;padding:5px 8px;margin-bottom:4px;` +
+            `background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:6px;">` +
+            `<button id="bbOdBack" type="button" style="display:inline-flex;align-items:center;height:22px;padding:0 9px;font-size:11.5px;` +
+            `line-height:1;border-radius:11px;white-space:nowrap;cursor:pointer;flex:0 0 auto;` +
+            `background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.45);color:#7dd3fc;">← 返回</button>` +
+            `<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);">` +
+            `${odFlag}<b style="color:var(--text-main);font-size:13.5px;">${b.country || ''}</b> · ${bbSbdLabel(b.sbd)} · ` +
+            `${b.batchCountry || ''} · ${b.batchCode || ''}　共 ` +
+            `<b style="color:var(--accent-yellow);">${b.n}</b> 單</span>` +
+            `<span style="margin-left:auto;font-size:11px;color:var(--text-muted);">來源 report_query（OD 明細）</span></div>`;
+
+    h += `<table class="compact-table"><thead><tr>`;
+    BB_OD_VIEW.forEach(v => h += `<th>${v.label}</th>`);
+    h += `</tr></thead><tbody>`;
+    b.rows.forEach(r => {
+      h += `<tr>`;
+      BB_OD_VIEW.forEach(v => {
+        const raw = get(r, v.k);
+        if (v.k === 'status') {
+          const s = String(raw == null ? '' : raw);
+          let cls = '';
+          if (/ALLOC/i.test(s)) cls = 'text-green';
+          else if (/PROGRESS/i.test(s)) cls = 'text-yellow';
+          h += `<td class="${cls}">${s}</td>`;
+        } else if (v.k === 'orderId') {
+          h += `<td style="font-family:'Roboto Mono',monospace;font-weight:700;">${raw == null ? '' : raw}</td>`;
+        } else {
+          const n = bbNum(raw);
+          tot[v.k] += n;
+          h += `<td>${n ? Math.round(n) : ''}</td>`;
+        }
+      });
+      h += `</tr>`;
+    });
+    h += `<tr class="gao-total-row"><td>合計</td><td>${b.n} 單</td>`;
+    BB_OD_VIEW.slice(2).forEach(v => h += `<td>${bbNumCell(v.k, tot[v.k])}</td>`);
+    h += `</tr></tbody></table>`;
+
+    const box = document.getElementById('orderStatusTableContainer');
+    box.innerHTML = h;
+    document.getElementById('bbOdBack').addEventListener('click', () => bbRenderPivot(bp));
+  }
+
+  async function loadOrderStatusRq() {
+    let d = null;
+    try { d = await fetchCache(); } catch (e) { d = null; }
+    const rq = bbNodeShape(d && d.report_query, BB_HDR_TOKENS.report_query);
+    if (!rq || !Array.isArray(rq.data) || rq.data.length === 0) return false;
+    fetchAndUpdateSyncTime('GetUpODStatus', 'lastOrderStatusRefreshedTime');
+    bbRenderPivot(bbBuildPivot(rq));
+    return true;
+  }
+
+  /* ---------- B-2：LP 補 PCS / CTNS ---------- */
+  function bbExpandCode(code, yearHint) {
+    const out = new Set();
+    const t = String(code == null ? '' : code).toUpperCase().replace(/GAO-/g, '').trim();
+    let m;
+    if ((m = t.match(/^(SS|FW)(\d{2})(\d{3,4})([A-Z])-([A-Z])$/))) {
+      for (let c = m[4].charCodeAt(0); c <= m[5].charCodeAt(0); c++)
+        out.add(m[1] + m[2] + bbPad4(m[3]) + String.fromCharCode(c));
+      return out;
+    }
+    if ((m = t.match(/^(SS|FW)(\d{2})(\d{3,4})([A-Z]{2,})$/))) {
+      for (let i = 0; i < m[4].length; i++) out.add(m[1] + m[2] + bbPad4(m[3]) + m[4][i]);
+      return out;
+    }
+    if ((m = t.match(/^(SS|FW)(\d{2})(\d{3,4})([A-Z])?$/))) {
+      out.add(m[1] + m[2] + bbPad4(m[3]) + (m[4] || ''));
+      return out;
+    }
+    if ((m = t.match(/^(\d{3,4})([A-Z])-([A-Z])$/))) {
+      for (let c = m[2].charCodeAt(0); c <= m[3].charCodeAt(0); c++)
+        out.add('SS' + yearHint + bbPad4(m[1]) + String.fromCharCode(c));
+      return out;
+    }
+    if ((m = t.match(/^(\d{3,4})([A-Z]{1,2})?$/))) {
+      const base = 'SS' + yearHint + bbPad4(m[1]);
+      if (!m[2]) out.add(base);
+      else if (m[2].length === 1) out.add(base + m[2]);
+      else for (let i = 0; i < m[2].length; i++) out.add(base + m[2][i]);
+    }
+    return out;
+  }
+
+  const BB_SKIP_WORDS = { SHA: 1, LCL: 1, AIR: 1, FCL: 1, CTNS: 1, CTN: 1, CBM: 1, PCS: 1, GOH: 1,
+                          FLAT: 1, ACC: 1, FTW: 1, BDW: 1, SI: 1, GP: 1, HQ: 1, NA: 1 };
+  const BB_UNITS = { pcs: 1, ctn: 1, ctns: 1, cbm: 1 };
+
+  function bbCodesFrom(text, known) {
+    const out = new Set();
+    if (!text) return out;
+    const raw = String(text).split(/[\s,;/()_]+/).map(s => s.trim().replace(/'/g, '')).filter(s => s.length);
+    for (let i = 0; i < raw.length; i++) {
+      const t = raw[i];
+      if (BB_SKIP_WORDS[t.toUpperCase()]) continue;
+      const nxt = (i + 1 < raw.length ? raw[i + 1] : '').toLowerCase();
+      if (/^\d{2,5}(pcs|ctns?|cbm)$/i.test(t)) continue;
+      if (/^\d{2,5}$/.test(t) && BB_UNITS[nxt]) continue;
+      bbExpandCode(t, '27').forEach(c => { if (known.has(c)) out.add(c); });
+    }
+    return out;
+  }
+
+  async function bbBuildSoIndex() {
+    let d = null;
+    try { d = await fetchCache(); } catch (e) { return null; }
+    const gadi = bbNodeShape(d && d.gadi, BB_HDR_TOKENS.gadi);
+    const gr = bbNodeShape(d && d.gareceived, BB_HDR_TOKENS.gareceived);
+    if (!gadi || !gr || !Array.isArray(gadi.data) || !Array.isArray(gr.data)) return null;
+
+    const gh = gadi.headers || [], grh = gr.headers || [];
+    const idx = new Map();
+    const ent = code => {
+      let e = idx.get(code);
+      if (!e) { e = { gp: 0, gc: 0, gb: 0, rp: 0, rc: 0, rb: 0, goh: 0 }; idx.set(code, e); }
+      return e;
+    };
+    const pick = (H, names) => {
+      for (let a = 0; a < names.length; a++) {
+        const want = bbNormHead(names[a]);
+        for (let i = 0; i < H.length; i++) if (bbNormHead(H[i]) === want) return i;
+      }
+      return -1;
+    };
+    const gSo = pick(gh, ['S/O#', 'SO', 'S/O']), gCtns = pick(gh, ['No.-of-Ctns', 'CTNS']),
+          gCbm = pick(gh, ['CBM']), gPcs = pick(gh, ['PCS']);
+    const rSo = pick(grh, ['Order number', 'SO']), rCtns = pick(grh, ['Expected Qty(No. of Ctns)', 'Expected Qty(No. of CTN)', 'CTNS', 'No.-of-Ctns']),
+          rCbm = pick(grh, ['Volume CBM', 'Volume (CBM)', 'CBM']), rPcs = pick(grh, ['Expected Qty(No. of PCS)', 'PCS']);
+    if (gSo < 0 || rSo < 0) return null;
+
+    const readNum = v => {
+      if (v == null) return { n: 0, goh: false };
+      if (typeof v === 'string') {
+        const s = v.trim().toUpperCase();
+        if (s === 'GOH') return { n: 0, goh: true };
+        if (s === '' || s === 'NA' || s === '-' || s === 'N/A') return { n: 0, goh: false };
+        return { n: bbNum(s.replace(/,/g, '')), goh: false };
+      }
+      return { n: bbNum(v), goh: false };
+    };
+    const norm = v => {
+      if (v == null) return '';
+      return String(v).toUpperCase().replace(/^GAO-/, '').replace(/\s+/g, '').trim();
+    };
+
+    gadi.data.forEach(r => {
+      const so = norm(r[gh[gSo]]); if (!so) return;
+      const e = ent(so);
+      const c = readNum(gCtns >= 0 ? r[gh[gCtns]] : 0);
+      e.gc += c.n; if (c.goh) e.goh++;
+      e.gb += readNum(gCbm >= 0 ? r[gh[gCbm]] : 0).n;
+      e.gp += readNum(gPcs >= 0 ? r[gh[gPcs]] : 0).n;
+    });
+    gr.data.forEach(r => {
+      const so = norm(r[grh[rSo]]); if (!so) return;
+      const e = ent(so);
+      const c = readNum(rCtns >= 0 ? r[grh[rCtns]] : 0);
+      e.rc += c.n;
+      e.rb += readNum(rCbm >= 0 ? r[grh[rCbm]] : 0).n;
+      e.rp += readNum(rPcs >= 0 ? r[grh[rPcs]] : 0).n;
+    });
+    return idx;
+  }
+
+  async function bbEnrichLoadplan(res) {
+    if (!res || !Array.isArray(res.data)) return;
+    const idx = await bbBuildSoIndex();
+    if (!idx) return;                       // gadi / gareceived 節點未就緒 → 保持原樣
+    const known = new Set(idx.keys());
+    const H = res.headers || [];
+    let iSo = -1, iDin = -1, iPcs = -1, iCtns = -1;
+    H.forEach((h, i) => {
+      const u = bbNormHead(h);
+      if (u === 'SO' || u === 'S/O') iSo = i;
+      if (u === 'DETAILSIN') iDin = i;
+      if (u === 'PCS') iPcs = i;
+      if (u === 'CTNS') iCtns = i;
+    });
+    if (iPcs < 0 || iCtns < 0) return;
+
+    const vis = [];
+    H.forEach((h, i) => { const u = bbNormHead(h); if (u !== 'SO' && u !== 'S/O') vis.push(i); });
+    const vPcs = vis.indexOf(iPcs), vCtns = vis.indexOf(iCtns);
+    if (vPcs < 0 || vCtns < 0) return;
+
+    const trs = document.querySelectorAll('#lpTableContainer table tbody tr');
+    if (trs.length !== res.data.length) return;
+
+    res.data.forEach((row, ri) => {
+      const codes = new Set();
+      bbCodesFrom(iSo >= 0 ? row[H[iSo]] : '', known).forEach(x => codes.add(x));
+      bbCodesFrom(iDin >= 0 ? row[H[iDin]] : '', known).forEach(x => codes.add(x));
+      let pcs = 0, ctns = 0, nGoh = 0;
+      codes.forEach(code => {
+        const e = idx.get(code); if (!e) return;
+        pcs += (e.gp || e.rp || 0);
+        ctns += (e.gc > 0 ? e.gc : e.rc) || 0;
+        if (e.goh > 0 && !(e.gc > 0)) nGoh++;
+      });
+      const tr = trs[ri];
+      const pcsCell = tr.children[vPcs], ctnsCell = tr.children[vCtns];
+      if (!pcsCell || !ctnsCell) return;
+
+      if (codes.size > 0 && pcs > 0) {
+        const old = parseFloat(row[H[iPcs]]);
+        const isFill = !(old > 0), isCorr = !isFill && Math.round(old) !== Math.round(pcs);
+        pcsCell.innerHTML = Math.round(pcs).toLocaleString() + (isFill ? '*' : (isCorr ? '✎' : ''));
+        pcsCell.style.cssText = `font-size:14px;font-weight:800;color:${isFill ? '#22d3ee' : (isCorr ? '#fbbf24' : '#fde047')};`;
+        pcsCell.title = isFill ? '客戶數據算出（原空白）'
+          : (isCorr ? `原值 ${Math.round(old)} → 現值 ${Math.round(pcs)}（${codes.size} 個 SO）`
+                    : `與客戶數據一致（${codes.size} 個 SO）`);
+      }
+      if (ctns > 0) {
+        const old = parseFloat(row[H[iCtns]]);
+        const isFill = !(old > 0), isCorr = !isFill && Math.round(old) !== Math.round(ctns);
+        ctnsCell.innerHTML = Math.round(ctns) + (isFill ? '*' : (isCorr ? '✎' : ''));
+        ctnsCell.style.cssText = `font-size:14px;font-weight:800;color:${isFill ? '#22d3ee' : (isCorr ? '#fbbf24' : '')};`;
+        ctnsCell.title = `Σ 客戶 CTNS（${codes.size} 個 SO）`;
+      } else if (codes.size > 0 && nGoh === codes.size) {
+        ctnsCell.innerHTML = 'GOH';
+        ctnsCell.style.cssText = 'font-size:13px;font-weight:700;color:#666;font-style:italic;';
+        ctnsCell.title = '掛衣（GOH），不裝箱，故無 CTNS';
+      }
+    });
+
+    const box = document.getElementById('lpSummaryBox');
+    if (box && !document.getElementById('bbLpLegend')) {
+      const d = document.createElement('div');
+      d.id = 'bbLpLegend';
+      d.style.cssText = 'display:flex;gap:6px;align-items:center;margin-left:8px;flex-wrap:wrap;font-size:10.5px;';
+      d.innerHTML =
+        '<span style="color:#22d3ee;">* 原空白→已補</span>' +
+        '<span style="color:#fbbf24;">✎ 已更正</span>' +
+        '<span style="color:#666;">GOH 掛衣無箱</span>' +
+        '<span style="color:var(--text-muted);">PCS/CTNS ← GADI→GAReceived</span>';
+      box.appendChild(d);
+    }
+  }
+
+  async function loadOrderStatusList() {
     let timer = startLoadingMsg('orderStatusMsgArea', 'ORDER STAT');
+    try {
+      const ok = await loadOrderStatusRq();
+      if (ok) { stopLoadingMsg('orderStatusMsgArea', timer); return; }
+    } catch (e) { console.warn('[batchB] RQ pivot failed, fallback to orderStatus node', e); }
     window.google.script.run.withSuccessHandler((res) => { stopLoadingMsg('orderStatusMsgArea', timer); fetchAndUpdateSyncTime('GetUpODStatus', 'lastOrderStatusRefreshedTime'); renderOrderStatusData(res || { headers: [], totals: [], data: [] }); }).withFailureHandler(e => { stopLoadingMsg('orderStatusMsgArea', timer); document.getElementById('orderStatusMsgArea').textContent="ERROR:"+e.message; }).getOrderStatusData();
   }
 
@@ -1835,18 +2174,205 @@
   let globalRecListForQr = [];
   let currentRecQrIdx = 0;
   
+  // ===== REC：NOTE 篩選 + 條件變色（對齊 GAO Inbound Summary 的條件格式） =====
+  window.__recRes = null;
+  window.__recNoteHidden = new Set();
+
+  function recDec(k) {
+    return String(k == null ? '' : k)
+      .replace(/__dot__/g, ".").replace(/__dlr__/g, "$").replace(/__hsh__/g, "#")
+      .replace(/__lsb__/g, "[").replace(/__rsb__/g, "]").replace(/__sls__/g, "/");
+  }
+
+  // Notes：HOLD→紫、DONE→淺綠、Complete→亮綠、進行中→綠、過期→淺紅、到期→黃、PS_→紅
+  function recNoteStyle(note) {
+    var n = String(note == null ? '' : note).trim();
+    var u = n.toUpperCase();
+    if (u === "HOLD")     return "background:#b4a7d6;color:#0f172a;font-weight:700;";
+    if (u === "DONE")     return "background:#bef5cb;color:#0f172a;font-weight:700;";
+    if (u === "COMPLETE") return "background:#00ff00;color:#0f172a;font-weight:700;";
+    if (n.indexOf("進行中") >= 0) return "background:#93c47d;color:#0f172a;font-weight:700;";
+    if (n.indexOf("過期") >= 0)   return "background:#f4cccc;color:#0f172a;font-weight:700;";
+    if (n.indexOf("到期") >= 0)   return "background:#ffd966;color:#0f172a;font-weight:700;";
+    if (u.indexOf("PS") === 0)    return "background:#ea9999;color:#0f172a;font-weight:700;";
+    return "";
+  }
+
+  // A D：依星期上色（週一→週日，對齊原表 7 條 WEEKDAY 條件）
+  function recWeekdayColor(v) {
+    var t = String(v == null ? '' : v);
+    if (t.indexOf("週一") >= 0 || t.indexOf("星期一") >= 0) return "#d8e8f9";
+    if (t.indexOf("週二") >= 0 || t.indexOf("星期二") >= 0) return "#bdd6f6";
+    if (t.indexOf("週三") >= 0 || t.indexOf("星期三") >= 0) return "#a1c4f3";
+    if (t.indexOf("週四") >= 0 || t.indexOf("星期四") >= 0) return "#87b1f0";
+    if (t.indexOf("週五") >= 0 || t.indexOf("星期五") >= 0) return "#6ba0ed";
+    if (t.indexOf("週六") >= 0 || t.indexOf("星期六") >= 0) return "#f9e2ea";
+    if (t.indexOf("週日") >= 0 || t.indexOf("星期日") >= 0 || t.indexOf("週天") >= 0) return "#e0f2f2";
+    return "";
+  }
+
+  // MAB（d/m 或 d/m/yy）→ Date；沒年份就補今年，若已過去超過半年視為下一年
+  function recParseDm(s) {
+    var t = String(s == null ? '' : s).trim();
+    var m = t.match(/^(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})(?:\s*[\/\-\.]\s*(\d{2,4}))?/);
+    if (!m) return null;
+    var d = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+    if (!d || !mo || mo > 12) return null;
+    var y = m[3] ? (m[3].length === 2 ? 2000 + parseInt(m[3], 10) : parseInt(m[3], 10)) : new Date().getFullYear();
+    var dt = new Date(y, mo - 1, d);
+    if (!m[3]) {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      if ((today - dt) / 86400000 > 182) dt.setFullYear(y + 1);
+    }
+    return dt;
+  }
+
+  function recHexToRgb(h) {
+    return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)];
+  }
+  function recMix(c1, c2, t) {
+    var a = recHexToRgb(c1), b = recHexToRgb(c2);
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' +
+                    Math.round(a[1] + (b[1] - a[1]) * t) + ',' +
+                    Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+  }
+
+  // P/C：三色階（min→紅 E67C73、中位數→白、max→綠 57BB8A）
+  function recPcColor(v, stats) {
+    if (!stats || !isFinite(v) || stats.n === 0) return "";
+    if (stats.max === stats.min) return "#ffffff";
+    var t;
+    if (v <= stats.mid) {
+      t = stats.mid === stats.min ? 1 : (v - stats.min) / (stats.mid - stats.min);
+      return recMix("#e67c73", "#ffffff", Math.max(0, Math.min(1, t)));
+    }
+    t = (v - stats.mid) / (stats.max - stats.mid);
+    return recMix("#ffffff", "#57bb8a", Math.max(0, Math.min(1, t)));
+  }
+
+  // 篩選 chips：每個 NOTE 值一個開關（預設全開）
+  function renderRecNoteChips(res, visibleCount, totalCount) {
+    var bar = document.getElementById('recFilterBar');
+    if (!bar) return;
+    var data = (res && res.data) || [];
+    var counts = {};
+    data.forEach(function (r) {
+      var k = String(r['NOTE'] !== undefined ? r['NOTE'] : (r['Notes'] || '')).trim();
+      if (k === '') k = '(空白)';
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+
+    var chip = function (label, count, active, onclick, extra) {
+      return '<button onclick="' + onclick + '" style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; cursor:pointer; ' +
+        'border:1px solid ' + (active ? 'var(--accent-cyan)' : 'var(--border-light)') + '; ' +
+        'background:' + (active ? 'rgba(56,189,248,.16)' : 'rgba(148,163,184,.08)') + '; ' +
+        'color:' + (active ? 'var(--accent-cyan)' : 'var(--text-muted)') + '; ' +
+        'text-decoration:' + (active ? 'none' : 'line-through') + ';' + (extra || '') + '">' + label +
+        (count === undefined || count === null ? '' : ' <span style="opacity:.75;">' + count + '</span>') + '</button>';
+    };
+
+    var html = '<span style="font-size:10px;color:var(--text-muted);font-weight:700;margin-right:2px;">NOTE</span>';
+    var allHidden = window.__recNoteHidden.size === 0;
+    var doneKeys = Object.keys(counts).filter(function (k) {
+      var u = k.toUpperCase();
+      return u === "COMPLETE" || u === "DONE";
+    });
+    var anyDoneVisible = doneKeys.some(function (k) { return !window.__recNoteHidden.has(k); });
+    html += chip('ALL', visibleCount + '/' + totalCount, allHidden, "recSetNoteFilter(null)");
+    html += chip(anyDoneVisible ? '隱藏已完成' : '顯示已完成', doneKeys.length, false, "recPresetUnfinished()",
+      'border-color:' + (anyDoneVisible ? '#fbbf24' : 'var(--border-light)') + ';color:' + (anyDoneVisible ? '#fbbf24' : 'var(--text-muted)') + ';');
+    keys.forEach(function (k) {
+      var active = !window.__recNoteHidden.has(k);
+      html += chip(recEsc(k), counts[k], active, "recToggleNote(" + JSON.stringify(k).replace(/"/g, '&quot;') + ")",
+        recNoteStyle(k === '(空白)' ? '' : k).replace('font-weight:700;', ''));
+    });
+    bar.innerHTML = html;
+    bar.style.display = 'flex';
+  }
+
+  function recEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  window.recToggleNote = function (k) {
+    if (window.__recNoteHidden.has(k)) window.__recNoteHidden.delete(k);
+    else window.__recNoteHidden.add(k);
+    if (window.__recRes) renderRecData(window.__recRes);
+  };
+  // 快捷：一次隱藏 / 還原 COMPLETE + DONE
+  window.recPresetUnfinished = function () {
+    var data = (window.__recRes && window.__recRes.data) || [];
+    var doneKeys = {};
+    data.forEach(function (r) {
+      var k = String(r['NOTE'] !== undefined ? r['NOTE'] : '').trim();
+      if (k === '') k = '(空白)';
+      var u = k.toUpperCase();
+      if (u === 'COMPLETE' || u === 'DONE') doneKeys[k] = 1;
+    });
+    var keys = Object.keys(doneKeys);
+    var anyVisible = keys.some(function (k) { return !window.__recNoteHidden.has(k); });
+    keys.forEach(function (k) { if (anyVisible) window.__recNoteHidden.add(k); else window.__recNoteHidden.delete(k); });
+    if (window.__recRes) renderRecData(window.__recRes);
+  };
+
+  window.recSetNoteFilter = function (mode) {
+    if (mode === null) window.__recNoteHidden.clear();
+    if (window.__recRes) renderRecData(window.__recRes);
+  };
+
   function renderRecData(res) {
       let tScnd=0, tScn=0;
-      if(document.getElementById('totRecRows')) document.getElementById('totRecRows').textContent = res.rowCount||0;
+      window.__recRes = res;
+      const allRows = (res.data || []);
+      const norm = (h) => recDec(h).toUpperCase().replace(/\s+/g, '').trim();
+      const findKey = (fn) => (res.headers || []).find(h => fn(norm(h)));
 
-      let catKey = (res.headers || []).find(h => h.toUpperCase().trim() === "CAT");
-      let soKey = (res.headers || []).find(h => h.toUpperCase().trim() === "SO" || h.toUpperCase().trim() === "S/O");
-      let recidKey = (res.headers || []).find(h => h.toUpperCase().trim() === "RECID" || h.toUpperCase().trim() === "RECEIPT_ID" || h.toUpperCase().trim() === "RECEIPT");
+      let catKey   = findKey(h => h === "CAT");
+      let soKey    = findKey(h => h === "SO" || h === "S/O");
+      let recidKey = findKey(h => h === "RECID" || h === "RECEIPTID" || h === "RECEIPT");
+      let noteKey  = findKey(h => h === "NOTE" || h === "NOTES");
+      let mabKey   = findKey(h => h === "MAB");
+      let pcKey    = findKey(h => h === "P/C" || h === "PC" || h.indexOf("P/C") === 0);
+      let adKey    = findKey(h => h === "AD");
+      if (!noteKey) noteKey = (res.headers || []).find(h => String(h).toUpperCase().indexOf("NOTE") === 0);
+
+      // NOTE 篩選
+      const noteOf = (r) => {
+          const k = String((noteKey && r[noteKey] !== undefined) ? r[noteKey] : '').trim();
+          return k === '' ? '(空白)' : k;
+      };
+      const rows = allRows.filter(r => !window.__recNoteHidden.has(noteOf(r)));
+
+      // P/C 三色階統計（用可見列）
+      let pcStats = null;
+      if (pcKey) {
+          const nums = rows.map(r => parseFloat(String(r[pcKey]).replace(/[^0-9.\-]/g, ''))).filter(v => isFinite(v)).sort((a, b) => a - b);
+          if (nums.length) {
+              const mid = nums.length % 2 ? nums[(nums.length - 1) / 2] : (nums[nums.length / 2 - 1] + nums[nums.length / 2]) / 2;
+              pcStats = { n: nums.length, min: nums[0], max: nums[nums.length - 1], mid: mid };
+          }
+      }
+
+      // MAB：最接近今天的那一列（原表：粗體 + 黃底）
+      let mabNearest = null, mabNearestAbs = Infinity, mabDays = [];
+      if (mabKey) {
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          mabDays = rows.map(r => { const d = recParseDm(r[mabKey]); return d ? Math.round((d - today) / 86400000) : null; });
+          mabDays.forEach((d, i) => { if (d !== null && Math.abs(d) < mabNearestAbs) { mabNearestAbs = Math.abs(d); mabNearest = i; } });
+      }
+
+      const totalCount = allRows.length;
+      if (document.getElementById('totRecRows')) {
+          document.getElementById('totRecRows').textContent = (rows.length === totalCount) ? String(totalCount) : (rows.length + '/' + totalCount);
+      }
+      renderRecNoteChips(res, rows.length, totalCount);
 
       globalRecListForQr = [];
 
       let h = `<table class="compact-table"><thead><tr>`;
       (res.headers || []).forEach(c => {
+          c = recDec(c);
           if (c && String(c).toUpperCase().includes("UPD/")) {
               h += `<th style="color:var(--accent-cyan); font-size:16px; font-weight:900; letter-spacing:1px; text-shadow:0 0 10px rgba(56,189,248,0.5);">${c}</th>`;
           } else {
@@ -1855,7 +2381,7 @@
       });
       h+=`</tr></thead><tbody>`;
 
-      (res.data||[]).forEach((i, rowIdx) => {
+      rows.forEach((i, rowIdx) => {
           let catVal = catKey ? String(i[catKey] || "").trim().toUpperCase() : "";
           let specialStyle = "";
           
@@ -1905,6 +2431,23 @@
                   displayV = `<span style="cursor:pointer; border-bottom:1px dashed ${extractedColor};" onclick="openRecQrModal(${currentRowIdx})">${shortDisplay}</span>`;
               }
 
+              // ===== 條件變色（對齊 GAO Inbound Summary 條件格式）=====
+              if (c === noteKey) {
+                  const ns = recNoteStyle(i[c]);
+                  if (ns) { cls = ""; inlineStyle = ns; }
+              } else if (c === adKey) {
+                  const wc = recWeekdayColor(i[c]);
+                  if (wc) inlineStyle = "color:" + wc + ";font-weight:700;";
+              } else if (c === mabKey) {
+                  const dnum = mabDays[rowIdx];
+                  if (rowIdx === mabNearest) inlineStyle = "color:#0f172a;background:#ffd54f;font-weight:900;";
+                  else if (dnum !== null && dnum < 0) inlineStyle = "color:#f4cccc;font-weight:700;";
+              } else if (c === pcKey && pcStats) {
+                  const pv = parseFloat(String(i[c]).replace(/[^0-9.\-]/g, ''));
+                  const pcCol = recPcColor(pv, pcStats);
+                  if (pcCol) inlineStyle = "color:" + pcCol + ";font-weight:700;";
+              }
+
               h+=`<td class="${cls}" style="${inlineStyle}">${displayV}</td>`;
           });
           h+=`</tr>`;
@@ -1924,7 +2467,24 @@
       
       document.getElementById('recQrModalTitle').textContent = item.so || "NO SO";
       document.getElementById('recQrModalSubtitle').textContent = item.recid || "NO RECID";
-      
+
+      // 防快取：顯示這筆資料的快照時間，並標示是否已偏舊
+      var tEl = document.getElementById('recQrModalTime');
+      if (tEl) {
+          var tsVal = (cachedData && cachedData.timestamp) ? Number(cachedData.timestamp) : null;
+          if (tsVal && isFinite(tsVal)) {
+              var dObj = new Date(tsVal);
+              var hhmm = ('0' + dObj.getHours()).slice(-2) + ':' + ('0' + dObj.getMinutes()).slice(-2);
+              var ageMin = Math.round((Date.now() - tsVal) / 60000);
+              tEl.textContent = '資料時間 ' + hhmm + (ageMin >= 3 ? '（' + ageMin + ' 分鐘前，可重新整理）' : '（最新）');
+              tEl.style.color = ageMin >= 10 ? '#f87171' : (ageMin >= 3 ? '#fbbf24' : '#64748b');
+          } else {
+              var el2 = document.getElementById('lastRecRefreshedTime');
+              tEl.textContent = '資料時間 ' + ((el2 && el2.textContent) ? el2.textContent : '--:--');
+              tEl.style.color = '#64748b';
+          }
+      }
+
       document.getElementById('recQrModalOverlay').style.display = 'flex';
       
       const container = document.getElementById('recQrCodeContainer');
@@ -1945,11 +2505,6 @@
       } else if (dir === 'down') {
           if (currentRecQrIdx < globalRecListForQr.length - 1) openRecQrModal(currentRecQrIdx + 1);
       }
-  }
-
-  function loadDbDataList() {
-    let timer = startLoadingMsg('dbMsgArea', 'DB STAT');
-    window.google.script.run.withSuccessHandler((res) => { stopLoadingMsg('dbMsgArea', timer); let r = res || { headers: [], data: [], rowCount: 0 }; let ts = "--:--"; if(r.data) { const t=r.data.find(i=>String(i["TITLE"]||"").trim()==="TimerSYNC"); if(t) ts=String(t["DATA"]||"").trim(); } document.getElementById('lastDbRefreshedTime').textContent = ts; document.getElementById('totDbRows').textContent = r.rowCount||0; let h = `<table class="compact-table"><thead><tr>`; (r.headers || []).forEach(c => h+=`<th>${c}</th>`); h+=`</tr></thead><tbody>`; (r.data||[]).forEach(i => { h+=`<tr>`; (r.headers || []).forEach(c => { let v=i[c]!==undefined?i[c]:""; const cln=c?c.toString().trim().toUpperCase():""; let cls=""; if(cln==="SCND") cls="text-green"; else if(cln==="-SCN"){ cls="text-red"; if(v&&v!=="0"&&v!=="-"&&!String(v).startsWith("-")) v="-"+v; } if (v === 0 || String(v).trim() === "0") v = ""; h+=`<td class="${cls}">${v}</td>`; }); h+=`</tr>`; }); h+=`</tbody></table>`; document.getElementById('dbSummaryBox').style.display = "flex"; document.getElementById('dbTableContainer').innerHTML = h; }).withFailureHandler(e => { stopLoadingMsg('dbMsgArea', timer); document.getElementById('dbMsgArea').textContent="ERROR:"+e.message; }).getDbData();
   }
 
   let isMapPalletView = false;
@@ -2432,9 +2987,32 @@
       applyMapRowGroupFilter();
   }
 
+  // LP 資料時間提示：這頁由 Loading Plan 每 60 分鐘更新，避免誤判成即時
+  function renderLpDataAge() {
+    const el = document.getElementById('lpDataAge');
+    if (!el) return;
+    const ts = (typeof cachedData !== 'undefined' && cachedData && cachedData.timestamp) ? Number(cachedData.timestamp) : null;
+    if (!ts || isNaN(ts)) {
+      el.textContent = '資料 --:--';
+      el.style.color = '#64748b'; el.style.background = 'rgba(100,116,139,.14)';
+      el.title = 'LP 由 Loading Plan 每 60 分鐘更新一次';
+      return;
+    }
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ageMin = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    let color = '#4ade80', bg = 'rgba(74,222,128,.14)', tip = '1 小時內，正常';
+    if (ageMin > 130) { color = '#f87171'; bg = 'rgba(248,113,113,.16)'; tip = '已超過 2 小時，可能沒更新'; }
+    else if (ageMin > 70) { color = '#fbbf24'; bg = 'rgba(251,191,36,.16)'; tip = '已超過 1 小時，注意'; }
+    el.textContent = '資料 ' + hh + ':' + mm + ' · ' + ageMin + ' 分前';
+    el.style.color = color; el.style.background = bg;
+    el.title = tip + '（LP 由 Loading Plan 每 60 分鐘更新一次）';
+  }
+
   function loadLoadplanData() {
     let timer = startLoadingMsg('lpMsgArea', 'LOADPLAN STAT');
-    window.google.script.run.withSuccessHandler((res) => { stopLoadingMsg('lpMsgArea', timer); fetchAndUpdateSyncTime('GetLoadingPlan', 'lastLpRefreshedTime'); renderLoadplanData(res || { headers: [], data: [], rowCount: 0 }); }).withFailureHandler(e => { stopLoadingMsg('lpMsgArea', timer); document.getElementById('lpMsgArea').textContent="ERROR:"+e.message; }).getLoadplanData();
+    window.google.script.run.withSuccessHandler((res) => { stopLoadingMsg('lpMsgArea', timer); fetchAndUpdateSyncTime('GetLoadingPlan', 'lastLpRefreshedTime'); renderLpDataAge(); const r0 = res || { headers: [], data: [], rowCount: 0 }; renderLoadplanData(r0); bbEnrichLoadplan(r0).catch(e => console.warn('[batchB] LP enrich skipped:', e && e.message)); }).withFailureHandler(e => { stopLoadingMsg('lpMsgArea', timer); document.getElementById('lpMsgArea').textContent="ERROR:"+e.message; }).getLoadplanData();
   }
 
   function renderLoadplanData(res) {
