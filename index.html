@@ -727,7 +727,7 @@
     GAS_EXEC_URL: "https://script.google.com/macros/s/AKfycbxn95iB72ljeNugSzIT7vpviDp-bwXiA8HnPQ3UXxLFOnxafBc8imVU5oyvhjOSdcaX/exec",
     // 版本號：每次改版改這裡。System Access Portal 的 QR 會帶 ?v=<版本號>，
     // 讓掃碼進來的瀏覽器不會沿用舊的 index.html 快取。
-    APP_VERSION: "20261128b"
+    APP_VERSION: "20261128c"
   };
 
   let cachedData = null;
@@ -912,7 +912,7 @@
     getOrderStatusData() { this._handleResult(fetchCache().then(d => { let r = d.orderStatus || {}; return { headers: r.headers||[], totals: r.totals||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
     getMapData() { this._handleResult(fetchCache().then(d => { let r = d.map || {}; return { grid: (r.grid||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
     getLoadplanData() { this._handleResult(fetchCache().then(d => { const r = bbNodeShape(d && d.loadplan, BB_HDR_TOKENS.loadplan) || { headers: [], data: [] }; const rows = (r.data || []).filter(i => i !== null); return { headers: r.headers || [], data: rows, rowCount: rows.length }; })); }
-    getUphData() { this._handleResult(fetchCache().then(d => { let r = d.uph || {}; return { headers: r.headers||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
+    getUphData() { this._handleResult(fetchCache().then(d => { let r = d.uph_full || d.uph || {}; return { headers: r.headers||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
     getAllInventoryData() { this._handleResult(fetchCache().then(d => (d.inventory || []).filter(i=>i!==null))); }
 
     saveAuditRecord(payload) {
