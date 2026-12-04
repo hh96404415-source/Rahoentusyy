@@ -785,7 +785,7 @@
     GAS_EXEC_URL: "https://script.google.com/macros/s/AKfycbxn95iB72ljeNugSzIT7vpviDp-bwXiA8HnPQ3UXxLFOnxafBc8imVU5oyvhjOSdcaX/exec",
     // 版本號：每次改版改這裡。System Access Portal 的 QR 會帶 ?v=<版本號>，
     // 讓掃碼進來的瀏覽器不會沿用舊的 index.html 快取。
-    APP_VERSION: "20261204a"
+    APP_VERSION: "20261204b"
   };
 
   let cachedData = null;
@@ -1312,6 +1312,8 @@ function bbGlobalStamp() {
     if (d[k] && d[k].syncedAt) list.push(bbParseStamp(d[k].syncedAt));
   });
   const ts = list.filter(x => x && !isNaN(x.getTime())).map(x => x.getTime());
+  // Old pipeline (gas_E) writes no syncedAt/_stamps - fall back to the timestamp node (ms).
+  if (ts.length === 0) { const fb = bbParseStamp(d.timestamp); if (fb) ts.push(fb.getTime()); }
   return ts.length ? new Date(Math.max.apply(null, ts)) : null;
 }
 
