@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rahoentusyy WMS</title>
+  <title>Rahoentusy WMS</title>
   
   <meta property="og:title" content="CheckerLaboratory" />
   <meta property="og:description" content="RahoentusyLaboratory" />
@@ -404,7 +404,7 @@
 
 <div id="qrModalOverlay" class="glass-overlay" style="display: none; z-index: 99999;" onclick="closeSystemQrCode(event)">
   <div class="glass-box" style="border-color: var(--accent-cyan); max-width: 340px;" onclick="event.stopPropagation();">
-    <div class="pin-title"><i class="ph-fill ph-hexagon"></i> Rahoentusyy</div>
+    <div class="pin-title"><i class="ph-fill ph-hexagon"></i> Rahoentusy</div>
     <div style="color: var(--text-muted); font-size: 11px; margin-bottom: 16px; font-family: 'Roboto Mono', monospace;">System Access Portal</div>
     <div id="sysQrVersion" style="color:#64748b; font-size:10px; margin:-10px 0 12px; font-family:'Roboto Mono', monospace; display:none;"></div>
     <div id="sysQrCodeContainer" style="background: #fff; padding: 12px; border-radius: 8px; display: inline-block;"></div>
@@ -497,7 +497,7 @@
 <div class="container" id="mainContainer" style="display: none;">
   
   <div class="sys-header">
-    <div class="sys-title" onclick="showSystemQrCode()"><i class="ph-fill ph-hexagon"></i> Rahoentusyy</div>
+    <div class="sys-title" onclick="showSystemQrCode()"><i class="ph-fill ph-hexagon"></i> Rahoentusy</div>
     <div class="sys-user" id="currentUserDisplay">Logged as: -</div>
   </div>
   
@@ -601,7 +601,8 @@
         <button class="icon-btn" style="min-width: 24px; height:24px;" onclick="forceRefreshData()"><i class="ph ph-arrows-clockwise" style="font-size:12px;"></i></button>
       </div>
     </div>
-    <div id="recFilterBar" style="display:none; margin:0 0 4px; padding:4px 5px; background:rgba(15,23,42,.6); border:1px solid var(--border-light); border-radius:6px; flex-wrap:wrap; gap:4px; align-items:center;"></div>
+    <div id="recUphToday" style="display:none; margin:0 0 4px; padding:3px 6px; background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.22); border-radius:6px; font-size:11px; line-height:1.5; letter-spacing:.4px; font-family:'Roboto Mono',monospace; font-weight:700; color:#bae6fd; white-space:normal; word-break:break-word; tab-size:4;"></div>
+    <div id="recFilterBar" style="display:none; margin:0 0 4px; padding:3px 4px; background:rgba(15,23,42,.6); border:1px solid var(--border-light); border-radius:6px; flex-wrap:wrap; gap:3px; align-items:center;"></div>
     <div class="compact-table-wrapper"><div id="recTableContainer"></div></div>
   </div>
   
@@ -784,7 +785,7 @@
     GAS_EXEC_URL: "https://script.google.com/macros/s/AKfycbxn95iB72ljeNugSzIT7vpviDp-bwXiA8HnPQ3UXxLFOnxafBc8imVU5oyvhjOSdcaX/exec",
     // 版本號：每次改版改這裡。System Access Portal 的 QR 會帶 ?v=<版本號>，
     // 讓掃碼進來的瀏覽器不會沿用舊的 index.html 快取。
-    APP_VERSION: "20261130a"
+    APP_VERSION: "20261204a"
   };
 
   let cachedData = null;
@@ -906,7 +907,7 @@
 
     searchLocation(loc) {
       this._handleResult(fetchCache().then(data => {
-        const inventory = (data.inventory || []).filter(i => i !== null);
+        const inventory = bbInvRows(data.inventory);
         const targetLoc = String(loc).trim().toUpperCase();
         const resultData = inventory.filter(item => String(item.LOCATION_ID || "").toUpperCase() === targetLoc).sort((a, b) => String(a.TAG_ID || "").toUpperCase().localeCompare(String(b.TAG_ID || "").toUpperCase()));
         let sumQty = 0; let uniqueTags = new Set(); let uniquePallets = new Set();
@@ -921,7 +922,7 @@
 
     searchSupplierSku(sku) {
       this._handleResult(fetchCache().then(data => {
-        const inventory = (data.inventory || []).filter(i => i !== null);
+        const inventory = bbInvRows(data.inventory);
         const targetSku = String(sku).trim().toUpperCase();
         const resultData = inventory.filter(item => String(item.SUPPLIER_SKU_ID || "").toUpperCase() === targetSku);
         let sumQty = 0; let uniqueLocs = new Set(); let uniqueTags = new Set();
@@ -970,7 +971,7 @@
     getMapData() { this._handleResult(fetchCache().then(d => { let r = d.map || {}; return { grid: (r.grid||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
     getLoadplanData() { this._handleResult(fetchCache().then(d => { const r = bbNodeShape(d && d.loadplan, BB_HDR_TOKENS.loadplan) || { headers: [], data: [] }; const rows = (r.data || []).filter(i => i !== null); return { headers: r.headers || [], data: rows, rowCount: rows.length }; })); }
     getUphData() { this._handleResult(fetchCache().then(d => { let r = d.uph_full || d.uph || {}; return { headers: r.headers||[], data: (r.data||[]).filter(i=>i!==null), rowCount: r.rowCount||0 }; })); }
-    getAllInventoryData() { this._handleResult(fetchCache().then(d => (d.inventory || []).filter(i=>i!==null))); }
+    getAllInventoryData() { this._handleResult(fetchCache().then(d => bbInvRows(d.inventory))); }
 
     saveAuditRecord(payload) {
       this._handleResult(
@@ -1014,7 +1015,7 @@
 
     // 防快取：QR 指向的網址帶版本號，掃碼進來就是新版本，
     // 不會因為瀏覽器/CDN 快取而看到舊的 index.html。
-    const baseUrl = "https://hh96404415-source.github.io/Rahoentusyy/";
+    const baseUrl = "https://hh96404415-source.github.io/Rahoentusy/";
     const ver = (window.EDGE_CONFIG && window.EDGE_CONFIG.APP_VERSION) ? String(window.EDGE_CONFIG.APP_VERSION) : '';
     const targetUrl = baseUrl + (ver ? ('?v=' + encodeURIComponent(ver)) : '');
 
@@ -1113,11 +1114,10 @@
   };
 
   // 底部導覽 Dock：常駐 4 個主分頁（順序即顯示順序），其餘進「更多」
-  const DOCK_ORDER = ['rec', 'lp', 'uph', 'map'];
+  const DOCK_ORDER = ['rec', 'lp', 'orderStatus', 'map'];
   const TAB_GROUPS = [
-    { name: '收貨', keys: ['rec', 'gao'] },
-    { name: '出貨', keys: ['orderStatus', 'lp'] },
-    { name: '庫存', keys: ['search', 'list', 'map', 'goh', 'st'] },
+    { name: '收貨', keys: ['gao'] },
+    { name: '庫存', keys: ['search', 'list', 'goh', 'st'] },
     { name: '工具', keys: ['uph', 'ar'] }
   ];
 
@@ -1150,14 +1150,18 @@
     const body = document.getElementById('moreSheetBody');
     body.innerHTML = '';
     const extras = perms.filter(k => DOCK_ORDER.indexOf(k) < 0 && TAB_INFO[k]);
-    TAB_GROUPS.forEach(g => {
-      const items = g.keys.filter(k => extras.indexOf(k) >= 0);
+    const covered = TAB_GROUPS.reduce((a, g) => a.concat(g.keys), []);
+    const renderGroup = (name, keys) => {
+      const items = keys.filter(k => extras.indexOf(k) >= 0);
       if (!items.length) return;
-      let html = `<div class="sheet-gtitle">${g.name}</div><div class="sheet-grid">`;
+      let html = `<div class="sheet-gtitle">${name}</div><div class="sheet-grid">`;
       items.forEach(k => { html += `<button class="sheet-tile" data-target="${k}"><i class="ph ${TAB_INFO[k].icon}"></i>${TAB_INFO[k].label}</button>`; });
       html += `</div>`;
       body.insertAdjacentHTML('beforeend', html);
-    });
+    };
+    TAB_GROUPS.forEach(g => renderGroup(g.name, g.keys));
+    // 保險：任何不在分組表內的權限分頁，一律歸入「其他」，避免消失
+    renderGroup('其他', extras.filter(k => covered.indexOf(k) < 0));
     body.querySelectorAll('.sheet-tile').forEach(t => {
       t.onclick = () => { switchTab(t.getAttribute('data-target')); closeMoreSheet(); };
     });
@@ -1247,12 +1251,125 @@
     return "";
   }
 
-  function fetchAndUpdateSyncTime(targetTitle, elementId) {
-    const el = document.getElementById(elementId); if (el) el.textContent = "--:--";
-    window.google.script.run.withSuccessHandler((res) => {
-        if (res && res.data) { const item = res.data.find(i => String(i["TITLE"]||"").trim() === targetTitle); if (item && el) el.textContent = String(item["DATA"]||"").trim(); }
-      }).getDbData();
+  /* ===== BB fixed 2026-12-04: 真實資料時間 ===== */
+const BB_TIME_MAP = {
+  'lastRefreshedTime': 'inventory',
+  'lastMapRefreshedTime': 'inventory',
+  'lastOrderStatusRefreshedTime': 'orderStatus',
+  'lastGaoRefreshedTime': 'gao',
+  'lastRecRefreshedTime': 'rec',
+  'lastLpRefreshedTime': 'loadplan',
+  'lastUphRefreshedTime': 'uph'
+};
+const BB_TITLE_TO_KEY = {
+  'upinventory': 'inventory',
+  'getupodstatus': 'orderStatus',
+  'disyncgooglesheet': 'gao',
+  'getupreceivedqty': 'rec',
+  'getloadingplan': 'loadplan',
+  'hourlykpi': 'uph'
+};
+
+function bbParseStamp(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number') {
+    let d = new Date(v > 1e12 ? v : v * 1000);
+    return isNaN(d.getTime()) ? null : d;
   }
+  const s = String(v).trim();
+  if (/[Zz]$|[+-]\d{2}:?\d{2}$/.test(s)) {
+    const dz = new Date(s);
+    if (!isNaN(dz.getTime())) return dz;
+  }
+  const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function bbNodeStamp(key) {
+  const d = (typeof cachedData !== 'undefined' && cachedData) ? cachedData : null;
+  if (!d) return null;
+  const st = d._stamps || {};
+  switch (key) {
+    case 'rec': return bbParseStamp(d.rec && d.rec.syncedAt);
+    case 'gao': return bbParseStamp(d.gao && d.gao.syncedAt);
+    case 'uph': return bbParseStamp((d.uph_full && d.uph_full.syncedAt) || (d.uph && d.uph.syncedAt));
+    case 'loadplan': return bbParseStamp(st.loadplan || st.LP);
+    case 'inventory': return bbParseStamp(st.inventory || st.Inventory);
+    case 'orderStatus': return bbParseStamp(st.orderstatus || st.orderStatus || st['order_status']);
+    default: return bbParseStamp(st[key]);
+  }
+}
+
+function bbGlobalStamp() {
+  const d = (typeof cachedData !== 'undefined' && cachedData) ? cachedData : null;
+  if (!d) return null;
+  const list = [];
+  const st = d._stamps || {};
+  Object.keys(st).forEach(k => list.push(bbParseStamp(st[k])));
+  ['rec', 'gao', 'uph_full', 'uph'].forEach(k => {
+    if (d[k] && d[k].syncedAt) list.push(bbParseStamp(d[k].syncedAt));
+  });
+  const ts = list.filter(x => x && !isNaN(x.getTime())).map(x => x.getTime());
+  return ts.length ? new Date(Math.max.apply(null, ts)) : null;
+}
+
+function bbPad2(n) { return (n < 10 ? '0' : '') + n; }
+
+function bbHkParts(d) {
+  const f = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  });
+  const o = {};
+  f.formatToParts(d).forEach(function (p) { if (p.type !== 'literal') o[p.type] = p.value; });
+  return o;
+}
+
+function bbFmtStamp(d) {
+  if (!d) return '--:--';
+  const a = bbHkParts(d);
+  const b = bbHkParts(new Date());
+  const hm = a.hour + ':' + a.minute;
+  const sameDay = a.year === b.year && a.month === b.month && a.day === b.day;
+  return sameDay ? hm : (a.month + '/' + a.day + ' ' + hm);
+}
+
+function bbAgeText(d) {
+  if (!d) return '';
+  const mins = Math.round((Date.now() - d.getTime()) / 60000);
+  if (mins < 1) return '剛剛';
+  if (mins < 60) return mins + ' 分鐘前';
+  if (mins < 1440) return Math.round(mins / 60) + ' 小時前';
+  return Math.round(mins / 1440) + ' 天前';
+}
+
+function applyNodeTime(elId, key) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  let d = bbNodeStamp(key);
+  let scope = '資料';
+  if (!d) { d = bbGlobalStamp(); scope = '全域'; }
+  if (!d) { el.textContent = '--:--'; return; }
+  el.textContent = bbFmtStamp(d);
+  const full = d.getFullYear() + '/' + bbPad2(d.getMonth() + 1) + '/' + bbPad2(d.getDate()) + ' ' +
+               bbPad2(d.getHours()) + ':' + bbPad2(d.getMinutes());
+  const mins = (Date.now() - d.getTime()) / 60000;
+  el.title = scope + '最後更新：' + full + '（' + bbAgeText(d) + '）';
+  el.style.color = mins > 90 ? '#ff003c' : '';
+}
+
+function bbRefreshAllTimes() {
+  Object.keys(BB_TIME_MAP).forEach(id => applyNodeTime(id, BB_TIME_MAP[id]));
+  if (typeof renderLpDataAge === 'function') { try { renderLpDataAge(); } catch (e) {} }
+}
+/* ===== BB fixed end ===== */
+
+function fetchAndUpdateSyncTime(targetTitle, elementId) {
+  const key = BB_TITLE_TO_KEY[String(targetTitle || '').trim().toLowerCase()] || null;
+  applyNodeTime(elementId, key);
+}
 
   let auditSoundEnabled = true; let audioCtx = null;
 
@@ -1402,6 +1519,12 @@
   //   2) [[h1,h2],[v1,v2],...]                  （VBA RangeToJson2D：表頭列位置不固定，用 token 偵測）
   //   3) [{h1:v1,...}, ...]                     （物件陣列）
   //   4) {"0":{...}, "1":{...}}                 （索引物件）
+  // inventory 可能是陣列（舊）或以業務 key 為索引的物件（新 VBA）—— 兩種都轉成列陣列
+  function bbInvRows(v) {
+    const inv = v || [];
+    const arr = Array.isArray(inv) ? inv : Object.values(inv);
+    return arr.filter(function (i) { return i !== null && typeof i === 'object'; });
+  }
   const BB_HDR_TOKENS = {
     restock:      ["FROM_LOC_ID", "TAG_ID", "USER_DEF_TYPE_8"],
     alqty:        ["FROM_LOC", "PALLET_ID", "TASK_ID"],
@@ -1409,6 +1532,11 @@
     gadi:         ["S/O#", "MAB", "SCM NO."],
     gareceived:   ["ORDER NUMBER", "SEASON", "SCM NUMBER"],
     loadplan:     ["DETAILSIN", "CTNO", "CBMO"]
+  };
+  // 固定欄序節點：若節點沒有表頭列（例如有人把 loadplan 直寫成純資料），用這個補回欄名，
+  // 否則整張表會把第一行資料當表頭 → DATE/TIME 不會轉格式、CAT/Details 不會上色、還少一列。
+  const BB_POS_HDRS = {
+    loadplan: ["Date", "Time", "SO", "PCS", "CTNS", "CBM", "CAT", "DetailsIN", "CTNO", "CBMO", "DetailsOUT"]
   };
 
   function bbNodeShape(node, tokens) {
@@ -1423,19 +1551,28 @@
           if (tokens.some(t => cells.indexOf(String(t).toUpperCase()) !== -1)) { hi = i; break; }
         }
       }
-      if (hi < 0) hi = 0;
-      const headers = (node[hi] || []).map((h, j) => {
-        const str = String(h == null ? '' : h).trim();
-        return str !== '' ? str : ('COL_' + j);
-      });
+      const posHdr = (hi < 0 && tokens === BB_HDR_TOKENS.loadplan) ? BB_POS_HDRS.loadplan : null;
+      if (hi < 0 && !posHdr) hi = 0;
+      let headers, startIdx;
+      if (posHdr) {
+        headers = posHdr.slice();
+        startIdx = 0;            // 全部都是資料列
+      } else {
+        headers = (node[hi] || []).map((h, j) => {
+          const str = String(h == null ? '' : h).trim();
+          return str !== '' ? str : ('COL_' + j);
+        });
+        startIdx = hi + 1;
+      }
       const data = [];
-      for (let i = hi + 1; i < node.length; i++) {
+      for (let i = startIdx; i < node.length; i++) {
         const row = node[i];
         if (!Array.isArray(row)) continue;
         const o = {}; let any = false;
-        for (let j = 0; j < headers.length; j++) {
-          o[headers[j]] = row[j] === undefined ? '' : row[j];
-          if (String(o[headers[j]]).trim() !== '') any = true;
+        for (let j = 0; j < Math.max(headers.length, row.length); j++) {
+          const key = headers[j] !== undefined ? headers[j] : ('COL_' + j);
+          o[key] = row[j] === undefined ? '' : row[j];
+          if (String(o[key]).trim() !== '') any = true;
         }
         if (any) data.push(o);
       }
@@ -2294,7 +2431,26 @@
 
     window.google.script.run.withSuccessHandler((uphRes) => {
         updateSharedPredValue(uphRes);
+        renderRecUphToday(uphRes);
     }).getUphData();
+  }
+
+  // REC 頁：把 UPH 當天最上面一行（最新日期）的逐時數字抄成一條小字
+  function renderRecUphToday(res) {
+    const el = document.getElementById('recUphToday');
+    if (!el) return;
+    const rows = (res && Array.isArray(res.data)) ? res.data : [];
+    if (!rows.length) { el.style.display = 'none'; return; }
+    const r = rows[0] || {};
+    const H = (res.headers && res.headers.length) ? res.headers : Object.keys(r);
+    // 時段欄：純數字的表頭（9,10,...,21），按數字排序
+    const hourKeys = H.filter(h => /^\d{1,2}$/.test(String(h).trim()))
+                      .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    let vals = hourKeys.map(h => { const v = parseFloat(r[h]); return isFinite(v) ? Math.round(v) : 0; });
+    while (vals.length && !vals[vals.length - 1]) vals.pop();   // 去掉尾段 0（今晚未到的時段）
+    if (!vals.some(v => v > 0)) { el.style.display = 'none'; return; }
+    el.textContent = vals.map(v => v > 0 ? String(v) : '').join('  ');
+    el.style.display = 'block';
   }
 
   let globalRecListForQr = [];
@@ -2390,15 +2546,16 @@
     var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
 
     var chip = function (label, count, active, onclick, extra) {
-      return '<button onclick="' + onclick + '" style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; cursor:pointer; ' +
+      return '<button onclick="' + onclick + '" style="font-size:10px; font-weight:700; line-height:1; height:19px; box-sizing:border-box; ' +
+        'display:inline-flex; align-items:center; gap:3px; padding:0 6px; border-radius:9px; cursor:pointer; ' +
         'border:1px solid ' + (active ? 'var(--accent-cyan)' : 'var(--border-light)') + '; ' +
         'background:' + (active ? 'rgba(56,189,248,.16)' : 'rgba(148,163,184,.08)') + '; ' +
         'color:' + (active ? 'var(--accent-cyan)' : 'var(--text-muted)') + '; ' +
         'text-decoration:' + (active ? 'none' : 'line-through') + ';' + (extra || '') + '">' + label +
-        (count === undefined || count === null ? '' : ' <span style="opacity:.75;">' + count + '</span>') + '</button>';
+        (count === undefined || count === null ? '' : '<span style="opacity:.75; font-size:9px;">' + count + '</span>') + '</button>';
     };
 
-    var html = '<span style="font-size:10px;color:var(--text-muted);font-weight:700;margin-right:2px;">NOTE</span>';
+    var html = '<span style="font-size:9px;color:var(--text-muted);font-weight:700;margin-right:2px;">NOTE</span>';
     var allHidden = window.__recNoteHidden.size === 0;
     var doneKeys = Object.keys(counts).filter(function (k) {
       var u = k.toUpperCase();
@@ -2829,7 +2986,41 @@
   let activeMapBatchFilter = 'ALL';
   const activeMapFilters = new Set();
 
-  function loadMapData() {
+  function bbPickAlRows(alRes) {
+  const rows = (alRes && Array.isArray(alRes.data)) ? alRes.data : [];
+  const usable = rows.filter(r => r && typeof r === 'object' && Object.keys(r).some(k => /LOC/i.test(k)));
+  if (usable.length >= 2) return rows;
+  try {
+    const raw = bbAlPickRows(cachedData);
+    const hdrs = (raw && raw.headers) || [];
+    const out = [];
+    ((raw && raw.data) || []).forEach(row => {
+      let o;
+      if (Array.isArray(row)) { o = {}; hdrs.forEach((hh, i) => { o[hh] = row[i]; }); }
+      else if (row && typeof row === 'object') { o = row; }
+      else { return; }
+      let loc = o.FROM_LOC_ID === null || o.FROM_LOC_ID === undefined ? '' : String(o.FROM_LOC_ID).trim();
+      if (!loc) return;
+      while (loc.length < 9) loc = '0' + loc;
+      const num = function (v) {
+        if (v === null || v === undefined) return '';
+        if (typeof v === 'number') return v > 1e15 ? v.toFixed(0) : String(v);
+        return String(v);
+      };
+      out.push({
+        FROM_LOC: loc,
+        PALLET_ID: num(o.PALLET_ID),
+        TASK_ID: num(o.TASK_ID),
+        BATCH: o.USER_DEF_TYPE_8 === null || o.USER_DEF_TYPE_8 === undefined ? '' : String(o.USER_DEF_TYPE_8),
+        QTY: num(o.QTY_TO_MOVE)
+      });
+    });
+    if (out.length) return out;
+  } catch (e) { }
+  return rows;
+}
+
+function loadMapData() {
     let timer = startLoadingMsg('mapMsgArea', 'MAP LAYOUT');
 
     window.google.script.run.withSuccessHandler((res) => {
@@ -2866,7 +3057,7 @@
       });
 
       window.google.script.run.withSuccessHandler((alRes) => {
-        globalAlData = alRes && alRes.data ? alRes.data : [];
+        globalAlData = bbPickAlRows(alRes);
 
         globalAlData.forEach(item => {
             let locKey = Object.keys(item).find(k => String(k).toUpperCase().includes("LOC"));
@@ -3119,7 +3310,16 @@
   function renderLpDataAge() {
     const el = document.getElementById('lpDataAge');
     if (!el) return;
-    const ts = (typeof cachedData !== 'undefined' && cachedData && cachedData.timestamp) ? Number(cachedData.timestamp) : null;
+    // 新架構：VBA 每次推送 loadplan 會寫 _stamps/loadplan（"yyyy-mm-dd hh:mm:ss" 本機時間）→ 最準
+    let ts = null;
+    try {
+      const st = (typeof cachedData !== 'undefined' && cachedData && cachedData._stamps) ? cachedData._stamps.loadplan || cachedData._stamps.LP : null;
+      if (st) {
+        const m = String(st).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+        if (m) ts = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+      }
+    } catch (e) { }
+    if (!ts) ts = (typeof cachedData !== 'undefined' && cachedData && cachedData.timestamp) ? Number(cachedData.timestamp) : null;
     if (!ts || isNaN(ts)) {
       // 新架構沒有 timestamp 節點 → 退回讀 Excel 寫在 db 的 LoadingPlan 狀態（例：18:00 consolidated 26）
       let st = '';
@@ -3198,7 +3398,7 @@
         let v = i[c] !== undefined ? i[c] : ""; let tdStyle = ""; let displayValue = v;
         if (cln === "DATE") { const s = lpExcelDate(v); if (s) displayValue = s; }
         else if (cln === "TIME") { const s = lpExcelTime(v); if (s) displayValue = s; }
-        if (cln === "CBM" || cln === "CBMO") { let num = parseFloat(v); if (!isNaN(num)) { displayValue = Math.round(num); } }
+        if (cln === "CBM" || cln === "CBMO") { let num = parseFloat(v); if (!isNaN(num)) { displayValue = (Math.abs(num - Math.round(num)) < 0.005) ? Math.round(num) : (Math.round(num * 100) / 100); } }
 
         if (cln === "DETAILSIN" || cln === "DETAILSOUT" || cln.includes("DETAILS")) {
           tdStyle += ` max-width: 25vw; min-width: 150px; white-space: normal; word-break: break-word; text-align: left; line-height: 1.1; padding: 2px 4px; font-size: 11px;`;
@@ -3946,6 +4146,9 @@
       document.getElementById('arAppContainer').style.display = 'none';
   }
 
+
+setInterval(function () { try { bbRefreshAllTimes(); } catch (e) {} }, 60000);
+setTimeout(function () { try { bbRefreshAllTimes(); } catch (e) {} }, 1500);
 </script>
 
 </body>
